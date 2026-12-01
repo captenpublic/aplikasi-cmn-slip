@@ -81,8 +81,64 @@
     text-align: left;
   }
 
-  #cyber-slipgaji-app .hidden {
+  #cyber-slipgaji-app #portal-gas-employee.hidden,
+  #cyber-slipgaji-app #portal-gas-employee-dashboard.hidden,
+  #cyber-slipgaji-app #portal-gas-admin-login.hidden,
+  #cyber-slipgaji-app #portal-gas-admin-dashboard.hidden,
+  #cyber-slipgaji-app .gas-tab-pane.hidden,
+  #cyber-slipgaji-app .ds-sub-pane.hidden,
+  #cyber-slipgaji-app #gas-modal-emp.hidden,
+  #cyber-slipgaji-app #gas-modal-confirm-delete.hidden,
+  #cyber-slipgaji-app #pane-single-upload.hidden,
+  #cyber-slipgaji-app #pane-bulk-upload.hidden,
+  #cyber-slipgaji-app #gas-preview-banner.hidden,
+  #cyber-slipgaji-app #preview-emp-hint.hidden,
+  #cyber-slipgaji-app #preview-admin-hint.hidden,
+  #cyber-slipgaji-app #gas-bulk-preview-box.hidden,
+  #cyber-slipgaji-app #gas-bulk-progress-container.hidden,
+  #cyber-slipgaji-app #ds-backup-progress-wrap.hidden,
+  #cyber-slipgaji-app #ds-migrate-preview-box.hidden,
+  #cyber-slipgaji-app #ds-migrate-progress-wrap.hidden,
+  #cyber-slipgaji-app #ds-delete-progress-wrap.hidden,
+  #cyber-slipgaji-app #gas-pending-badge-mobile.hidden {
     display: none !important;
+  }
+
+  /* Responsif Eksplisit Desktop Fixed Sidebar vs Mobile Top Header & Bottom Nav */
+  @media (min-width: 768px) {
+    #cyber-slipgaji-app .sg-sidebar {
+      display: flex !important;
+    }
+    #cyber-slipgaji-app .sg-desktop-only {
+      display: inline-flex !important;
+    }
+    #cyber-slipgaji-app .sg-mobile-header,
+    #cyber-slipgaji-app .sg-mobile-bottom-nav {
+      display: none !important;
+    }
+    #cyber-slipgaji-app main.sg-admin-main {
+      margin-left: 16rem !important;
+      padding-bottom: 2rem !important;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    #cyber-slipgaji-app .sg-sidebar {
+      display: none !important;
+    }
+    #cyber-slipgaji-app .sg-desktop-only {
+      display: none !important;
+    }
+    #cyber-slipgaji-app .sg-mobile-header {
+      display: flex !important;
+    }
+    #cyber-slipgaji-app .sg-mobile-bottom-nav {
+      display: block !important;
+    }
+    #cyber-slipgaji-app main.sg-admin-main {
+      margin-left: 0 !important;
+      padding-bottom: 7rem !important;
+    }
   }
 
   #cyber-slipgaji-app *,
@@ -1378,7 +1434,7 @@
     </header>
 
     <!-- Main Workspace (Offset Sidebar pada Desktop, Bottom Padding pada Mobile) -->
-    <main class="flex-1 md:ml-64 p-4 sm:p-6 md:p-8 pb-28 md:pb-8 min-w-0">
+    <main class="sg-admin-main flex-1 md:ml-64 p-4 sm:p-6 md:p-8 pb-28 md:pb-8 min-w-0">
 
       <!-- Top Action Bar -->
       <div
@@ -1390,7 +1446,7 @@
             Terintegrasi Firebase Firestore</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-          <button type="button" onclick="window.toggleAppTheme()" class="sg-theme-switch hidden md:inline-flex"
+          <button type="button" onclick="window.toggleAppTheme()" class="sg-theme-switch sg-desktop-only hidden md:inline-flex"
             aria-label="Ganti tema Light atau Dark Neon" aria-pressed="true">
             <span class="sg-theme-track" aria-hidden="true"><span class="sg-theme-knob"><i
                   class="fa-solid fa-moon"></i></span></span>
@@ -2067,7 +2123,7 @@
     </main>
 
     <!-- Mobile Bottom Navigation Bar (Melayang di Bawah, Hanya Tampil di HP < 768px) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-bottom-nav px-1.5 pt-1.5"
+    <nav class="sg-mobile-bottom-nav md:hidden fixed bottom-0 inset-x-0 z-40 glass-bottom-nav px-1.5 pt-1.5"
       aria-label="Navigasi Bawah Admin">
       <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
         <button type="button" onclick="window.switchGasTab('tab-kpi')" data-mobile-tab="tab-kpi"
@@ -2210,66 +2266,35 @@
 </div>
 
 <!-- ========================================================================= -->
-<!-- SCRIPT LOGIC WIDGET BLOGGER + FIREBASE SDK (ES MODULE)                    -->
 <!-- SCRIPT LOGIC WIDGET BLOGGER + FIREBASE SDK (BLOGGER-SAFE CLASSIC SCRIPT)  -->
 <!-- ========================================================================= -->
-<script type="module">
 <script>
 (function () {
   "use strict";
 
   // =========================================================================
-  // KONFIGURASI APLIKASI (WAJIB DIATUR SEBELUM PUBLISH KE BLOGGER)
+  // KONFIGURASI APLIKASI (SIAP PRODUKSI - TERHUBUNG KE FIREBASE ANDA)
   // =========================================================================
-  const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+  const IS_PREVIEW = false; // Mode Produksi aktif (terhubung murni ke Cloud Firestore tanpa data dummy)
 
   // Mode Penyimpanan File PDF:
   // "firestore" -> 100% GRATIS di Firebase Spark Plan (PDF disimpan terpecah/auto-chunk di koleksi payslip_files)
   // "storage"   -> Menggunakan Firebase Cloud Storage (memerlukan paket Blaze & Storage aktif)
   const PDF_STORAGE_MODE = "firestore";
 
-  // PASTE FIREBASE CONFIG ANDA DI SINI (dari Firebase Console -> Project Settings -> Web App)
+  // KONFIGURASI FIREBASE PROJECT ANDA (aplikasi-unduh-slip)
   const firebaseConfig = {
     apiKey: "AIzaSyAz6wOpqYazAbQuSsKpIUZmT7k7dYX6TFE",
-  authDomain: "aplikasi-unduh-slip.firebaseapp.com",
-  projectId: "aplikasi-unduh-slip",
-  storageBucket: "aplikasi-unduh-slip.firebasestorage.app",
-  messagingSenderId: "192784223692",
-  appId: "1:192784223692:web:d0a5b7fa91af4f06402169"
+    authDomain: "aplikasi-unduh-slip.firebaseapp.com",
+    projectId: "aplikasi-unduh-slip",
+    storageBucket: "aplikasi-unduh-slip.firebasestorage.app",
+    messagingSenderId: "192784223692",
+    appId: "1:192784223692:web:d0a5b7fa91af4f06402169"
   };
 
   // =========================================================================
-  // IMPORT FIREBASE SDK v10 (HANYA DIINISIALISASI KETIKA IS_PREVIEW === false)
   // LOADER DINAMIS FIREBASE SDK v10 (100% AMAN DI BLOGGER & TIDAK MEMBLOKIR UI)
   // =========================================================================
-  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-  import {
-    getAuth,
-    signInWithEmailAndPassword,
-    signInAnonymously,
-    signOut,
-    onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-  import {
-    getFirestore,
-    collection,
-    doc,
-    getDoc,
-    getDocs,
-    setDoc,
-    addDoc,
-    updateDoc,
-    deleteDoc,
-    query,
-    where,
-    writeBatch
-  } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
-  import {
-    getStorage,
-    ref as storageRef,
-    uploadString,
-    getBytes
-  } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
   let initializeApp, getApps, getApp;
   let getAuth, signInWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged;
   let getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch;
@@ -2295,17 +2320,9 @@
   let fbAuth = null;
   let fbDb = null;
   let fbStorage = null;
-  let isFirebaseConfigPlaceholder = false;
   let fbInitPromise = null;
   let fbAuthListenerAttached = false;
 
-  if (!IS_PREVIEW) {
-    isFirebaseConfigPlaceholder =
-      !firebaseConfig ||
-      !firebaseConfig.apiKey ||
-      firebaseConfig.apiKey === "API_KEY_ANDA" ||
-      !firebaseConfig.projectId ||
-      firebaseConfig.projectId === "PROJECT_ID";
   const isFirebaseConfigPlaceholder = !IS_PREVIEW && (
     !firebaseConfig ||
     !firebaseConfig.apiKey ||
@@ -2314,13 +2331,6 @@
     firebaseConfig.projectId === "PROJECT_ID"
   );
 
-    if (!isFirebaseConfigPlaceholder) {
-      fbApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
-      fbAuth = getAuth(fbApp);
-      fbDb = getFirestore(fbApp);
-      if (PDF_STORAGE_MODE === "storage") {
-        fbStorage = getStorage(fbApp);
-      }
   async function ensureFirebaseReady() {
     if (IS_PREVIEW) return false;
     if (isFirebaseConfigPlaceholder) {
@@ -2625,9 +2635,6 @@
   // Pastikan sesi Firebase Auth tersedia (Anonymous untuk Portal Karyawan)
   async function ensureEmployeeAuthSession() {
     if (IS_PREVIEW) return;
-    if (isFirebaseConfigPlaceholder || !fbAuth || !fbDb) {
-      throw new Error("firebaseConfig masih placeholder! Isi konfigurasi proyek Firebase Anda terlebih dahulu.");
-    }
     await ensureFirebaseReady();
     if (!fbAuth.currentUser) {
       try {
@@ -2723,14 +2730,11 @@
       };
     }
 
-    if (isFirebaseConfigPlaceholder || !fbAuth || !fbDb) {
     try {
       await ensureFirebaseReady();
     } catch (initErr) {
       return {
         success: false,
-        code: "CONFIG_REQUIRED",
-        message: "firebaseConfig masih berisi placeholder! Ganti dengan konfigurasi proyek Firebase Anda terlebih dahulu."
         code: "FIREBASE_INIT_ERROR",
         message: (initErr && initErr.message) ? initErr.message : "Gagal memuat Firebase SDK. Periksa koneksi internet Anda."
       };
@@ -4196,7 +4200,7 @@
     };
 
     window.gasAdminLogout = async function () {
-      if (!IS_PREVIEW && fbAuth) {
+      if (!IS_PREVIEW && fbAuth && signOut) {
         try {
           await signOut(fbAuth);
         } catch (e) { }
@@ -6072,19 +6076,6 @@
           }
 
           // Pantau sesi Firebase Auth Admin secara otomatis (Mode Produksi)
-          if (!IS_PREVIEW && fbAuth) {
-            onAuthStateChanged(fbAuth, async (user) => {
-              if (user && !user.isAnonymous && user.email) {
-                try {
-                  const authAdminProfile = await verifyAdminProfile(user);
-                  if (authAdminProfile) {
-                    currentAdminUser = authAdminProfile;
-                    syncAdminLabels(authAdminProfile.email);
-                  } else {
-                    currentAdminUser = null;
-                  }
-                } catch (e) {
-                  currentAdminUser = null;
           if (!IS_PREVIEW && !isFirebaseConfigPlaceholder) {
             ensureFirebaseReady()
               .then(() => {
@@ -6108,10 +6099,6 @@
                     }
                   });
                 }
-              } else {
-                currentAdminUser = null;
-              }
-            });
               })
               .catch((err) => {
                 showGasToast("Gagal menghubungkan Firebase SDK: " + (err && err.message ? err.message : "Periksa koneksi"), "error");
@@ -6124,7 +6111,6 @@
           } else {
             initApp();
           }
-          console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.4 | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
           console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.5 Blogger-Safe | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
 })();
 </script>
