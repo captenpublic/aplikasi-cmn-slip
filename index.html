@@ -2211,8 +2211,13 @@
 
 <!-- ========================================================================= -->
 <!-- SCRIPT LOGIC WIDGET BLOGGER + FIREBASE SDK (ES MODULE)                    -->
+<!-- SCRIPT LOGIC WIDGET BLOGGER + FIREBASE SDK (BLOGGER-SAFE CLASSIC SCRIPT)  -->
 <!-- ========================================================================= -->
 <script type="module">
+<script>
+(function () {
+  "use strict";
+
   // =========================================================================
   // KONFIGURASI APLIKASI (WAJIB DIATUR SEBELUM PUBLISH KE BLOGGER)
   // =========================================================================
@@ -2235,6 +2240,7 @@
 
   // =========================================================================
   // IMPORT FIREBASE SDK v10 (HANYA DIINISIALISASI KETIKA IS_PREVIEW === false)
+  // LOADER DINAMIS FIREBASE SDK v10 (100% AMAN DI BLOGGER & TIDAK MEMBLOKIR UI)
   // =========================================================================
   import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import {
@@ -2264,6 +2270,10 @@
     uploadString,
     getBytes
   } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-storage.js";
+  let initializeApp, getApps, getApp;
+  let getAuth, signInWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged;
+  let getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch;
+  let getStorage, storageRef, uploadString, getBytes;
 
   // Nama Koleksi Firestore (100% Konsisten dengan Struktur Tabel Sebelumnya)
   const COLLECTIONS = {
@@ -2286,6 +2296,8 @@
   let fbDb = null;
   let fbStorage = null;
   let isFirebaseConfigPlaceholder = false;
+  let fbInitPromise = null;
+  let fbAuthListenerAttached = false;
 
   if (!IS_PREVIEW) {
     isFirebaseConfigPlaceholder =
@@ -2294,6 +2306,13 @@
       firebaseConfig.apiKey === "API_KEY_ANDA" ||
       !firebaseConfig.projectId ||
       firebaseConfig.projectId === "PROJECT_ID";
+  const isFirebaseConfigPlaceholder = !IS_PREVIEW && (
+    !firebaseConfig ||
+    !firebaseConfig.apiKey ||
+    firebaseConfig.apiKey === "API_KEY_ANDA" ||
+    !firebaseConfig.projectId ||
+    firebaseConfig.projectId === "PROJECT_ID"
+  );
 
     if (!isFirebaseConfigPlaceholder) {
       fbApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
@@ -2302,7 +2321,72 @@
       if (PDF_STORAGE_MODE === "storage") {
         fbStorage = getStorage(fbApp);
       }
+  async function ensureFirebaseReady() {
+    if (IS_PREVIEW) return false;
+    if (isFirebaseConfigPlaceholder) {
+      throw new Error("firebaseConfig masih berisi placeholder! Ganti dengan konfigurasi proyek Firebase Anda terlebih dahulu.");
     }
+    if (fbDb && fbAuth) return true;
+    if (!fbInitPromise) {
+      fbInitPromise = (async () => {
+        const sdkBase = "https://www.gstatic.com/firebasejs/10.12.5/";
+        const loaders = [
+          import(sdkBase + "firebase-app.js"),
+          import(sdkBase + "firebase-auth.js"),
+          import(sdkBase + "firebase-firestore.js")
+        ];
+        if (PDF_STORAGE_MODE === "storage") {
+          loaders.push(import(sdkBase + "firebase-storage.js"));
+        }
+        const mods = await Promise.all(loaders);
+        const appMod = mods[0];
+        const authMod = mods[1];
+        const fsMod = mods[2];
+        const stMod = mods[3];
+
+        initializeApp = appMod.initializeApp;
+        getApps = appMod.getApps;
+        getApp = appMod.getApp;
+
+        getAuth = authMod.getAuth;
+        signInWithEmailAndPassword = authMod.signInWithEmailAndPassword;
+        signInAnonymously = authMod.signInAnonymously;
+        signOut = authMod.signOut;
+        onAuthStateChanged = authMod.onAuthStateChanged;
+
+        getFirestore = fsMod.getFirestore;
+        collection = fsMod.collection;
+        doc = fsMod.doc;
+        getDoc = fsMod.getDoc;
+        getDocs = fsMod.getDocs;
+        setDoc = fsMod.setDoc;
+        addDoc = fsMod.addDoc;
+        updateDoc = fsMod.updateDoc;
+        deleteDoc = fsMod.deleteDoc;
+        query = fsMod.query;
+        where = fsMod.where;
+        writeBatch = fsMod.writeBatch;
+
+        if (stMod) {
+          getStorage = stMod.getStorage;
+          storageRef = stMod.ref;
+          uploadString = stMod.uploadString;
+          getBytes = stMod.getBytes;
+        }
+
+        fbApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+        if (PDF_STORAGE_MODE === "storage" && getStorage) {
+          fbStorage = getStorage(fbApp);
+        }
+        return true;
+      })().catch((err) => {
+        fbInitPromise = null;
+        throw err;
+      });
+    }
+    return fbInitPromise;
   }
 
   // =========================================================================
@@ -2544,6 +2628,7 @@
     if (isFirebaseConfigPlaceholder || !fbAuth || !fbDb) {
       throw new Error("firebaseConfig masih placeholder! Isi konfigurasi proyek Firebase Anda terlebih dahulu.");
     }
+    await ensureFirebaseReady();
     if (!fbAuth.currentUser) {
       try {
         await signInAnonymously(fbAuth);
@@ -2639,76 +2724,21 @@
     }
 
     if (isFirebaseConfigPlaceholder || !fbAuth || !fbDb) {
+    try {
+      await ensureFirebaseReady();
+    } catch (initErr) {
       return {
         success: false,
         code: "CONFIG_REQUIRED",
         message: "firebaseConfig masih berisi placeholder! Ganti dengan konfigurasi proyek Firebase Anda terlebih dahulu."
+        code: "FIREBASE_INIT_ERROR",
+        message: (initErr && initErr.message) ? initErr.message : "Gagal memuat Firebase SDK. Periksa koneksi internet Anda."
       };
     }
 
+    let authCred = null;
     try {
-      const cred = await signInWithEmailAndPassword(fbAuth, cleanEmail, cleanPass);
-      let profile = null;
-      let adminLoginProfile = null;
-      try {
-        profile = await verifyAdminProfile(cred.user);
-        adminLoginProfile = await verifyAdminProfile(cred.user);
-      } catch (fsErr) {
-        await signOut(fbAuth);
-        const fsCode = (fsErr && fsErr.code) ? fsErr.code : "firestore-error";
-        let fsMsg = "Autentikasi berhasil, tetapi gagal mengakses Firestore (" + fsCode + "): " + (fsErr && fsErr.message ? fsErr.message : "");
-        if (fsCode === "permission-denied") {
-          fsMsg = "Akses Firestore ditolak (permission-denied). Publish ulang file firestore.rules terbaru di Firebase Console → Firestore Database → Rules.";
-          fsMsg = "Akses Firestore ditolak (permission-denied). Publish ulang file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules.";
-        } else if (fsCode === "not-found" || fsCode === "unavailable" || fsCode === "failed-precondition") {
-          fsMsg = "Cloud Firestore belum aktif/tidak terjangkau (" + fsCode + "). Pastikan Firestore Database sudah dibuat di Firebase Console.";
-        }
-        return { success: false, code: fsCode, message: fsMsg };
-      }
-
-      if (!profile) {
-        if (!adminLoginProfile) {
-          await signOut(fbAuth);
-          return {
-            success: false,
-            code: "NOT_ADMIN",
-            message: "Akun berhasil autentikasi, namun tidak memiliki profil admin yang valid."
-          };
-        }
-        await writeAuditLog(profile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
-        return { success: true, message: "Login Berhasil", data: profile };
-        await writeAuditLog(adminLoginProfile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
-        return { success: true, message: "Login Berhasil", data: adminLoginProfile };
-      } catch (err) {
-        const errCode = (err && err.code) ? err.code : "AUTH_ERROR";
-        let msg = "Gagal login (" + errCode + "): " + (err && err.message ? err.message : "Email atau kata sandi admin salah!");
-        if (errCode === "auth/invalid-credential" || errCode === "auth/wrong-password" || errCode === "auth/user-not-found" || errCode === "auth/invalid-email") {
-          msg = "Email atau kata sandi admin salah! Pastikan akun Admin sudah ditambahkan di Firebase Console → Authentication → Users.";
-          msg = "Email atau kata sandi admin salah! Pastikan akun Admin sudah ditambahkan di Firebase Console -> Authentication -> Users.";
-        } else if (errCode === "auth/operation-not-allowed") {
-          msg = "Login Email/Password belum diaktifkan di Firebase Console → Authentication → Sign-in method.";
-          msg = "Login Email/Password belum diaktifkan di Firebase Console -> Authentication -> Sign-in method.";
-        } else if (errCode === "auth/unauthorized-domain") {
-          msg = "Domain situs ini (" + window.location.hostname + ") belum ditambahkan di Firebase Console → Authentication → Settings → Authorized domains.";
-          msg = "Domain situs ini (" + window.location.hostname + ") belum ditambahkan di Firebase Console -> Authentication -> Settings -> Authorized domains.";
-        } else if (errCode === "auth/too-many-requests") {
-          msg = "Terlalu banyak percobaan login. Tunggu beberapa menit lalu coba lagi.";
-        } else if (errCode === "auth/network-request-failed") {
-          msg = "Koneksi internet bermasalah saat menghubungi Firebase.";
-        } else if (errCode === "auth/invalid-api-key" || errCode === "auth/configuration-not-found" || errCode === "auth/api-key-not-valid.-please-pass-a-valid-api-key.") {
-          msg = "Konfigurasi firebaseConfig tidak valid. Periksa kembali apiKey, authDomain, dan projectId dari Firebase Console.";
-        }
-        return { success: false, code: errCode, message: msg };
-      if (!adminLoginProfile) {
-        await signOut(fbAuth);
-        return {
-          success: false,
-          code: "NOT_ADMIN",
-          message: "Akun berhasil autentikasi, namun tidak memiliki profil admin yang valid."
-        };
-      }
-      await writeAuditLog(adminLoginProfile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
-      return { success: true, message: "Login Berhasil", data: adminLoginProfile };
+      authCred = await signInWithEmailAndPassword(fbAuth, cleanEmail, cleanPass);
     } catch (err) {
       const errCode = (err && err.code) ? err.code : "AUTH_ERROR";
       let msg = "Gagal login (" + errCode + "): " + (err && err.message ? err.message : "Email atau kata sandi admin salah!");
@@ -2727,6 +2757,33 @@
       }
       return { success: false, code: errCode, message: msg };
     }
+
+    let adminLoginProfile = null;
+    try {
+      adminLoginProfile = await verifyAdminProfile(authCred.user);
+    } catch (fsErr) {
+      await signOut(fbAuth);
+      const fsCode = (fsErr && fsErr.code) ? fsErr.code : "firestore-error";
+      let fsMsg = "Autentikasi berhasil, tetapi gagal mengakses Firestore (" + fsCode + "): " + (fsErr && fsErr.message ? fsErr.message : "");
+      if (fsCode === "permission-denied") {
+        fsMsg = "Akses Firestore ditolak (permission-denied). Publish ulang file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules.";
+      } else if (fsCode === "not-found" || fsCode === "unavailable" || fsCode === "failed-precondition") {
+        fsMsg = "Cloud Firestore belum aktif/tidak terjangkau (" + fsCode + "). Pastikan Firestore Database sudah dibuat di Firebase Console.";
+      }
+      return { success: false, code: fsCode, message: fsMsg };
+    }
+
+    if (!adminLoginProfile) {
+      await signOut(fbAuth);
+      return {
+        success: false,
+        code: "NOT_ADMIN",
+        message: "Akun berhasil autentikasi, namun tidak memiliki profil admin yang valid."
+      };
+    }
+
+    await writeAuditLog(adminLoginProfile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
+    return { success: true, message: "Login Berhasil", data: adminLoginProfile };
   }
 
   // 2. PORTAL KARYAWAN: VALIDASI PIN, DEVICE BINDING & AMBIL DASHBOARD
@@ -4184,6 +4241,7 @@
       }
 
       try {
+        if (!IS_PREVIEW) await ensureFirebaseReady();
         const [empRes, devRes, slipRes, logRes] = await Promise.all([
           dbGetEmployees(),
           dbGetDevices(),
@@ -5003,6 +5061,7 @@
         return arr.map((item) => ({ ...item }));
       }
 
+      await ensureFirebaseReady();
       const colName = COLLECTIONS[catKey.toUpperCase()] || catKey;
       const snap = await getDocs(collection(fbDb, colName));
       return snap.docs.map((d) => ({ _docId: d.id, ...d.data() }));
@@ -5514,13 +5573,6 @@
       let batch = writeBatch(fbDb);
       let ops = 0;
 
-      async function flushBatch() {
-        async function flushImportBatch() {
-          if (ops > 0) {
-            await batch.commit();
-            batch = writeBatch(fbDb);
-            ops = 0;
-          }
       async function flushImportBatch() {
         if (ops > 0) {
           await batch.commit();
@@ -5529,78 +5581,6 @@
         }
       }
 
-        for (const r of rows) {
-          if (catKey === "devices") {
-            const empId = String(r.employeeId || "").trim().toUpperCase();
-            const devId = String(r.deviceId || "").trim();
-            if (!empId || !devId) continue;
-            batch.set(doc(fbDb, COLLECTIONS.DEVICES, `${empId}_${devId}`), {
-              deviceId: devId,
-              employeeId: empId,
-              deviceName: String(r.deviceName || "Web Browser"),
-              status: String(r.status || "active"),
-              registeredAt: String(r.registeredAt || now),
-              lastActiveAt: String(r.lastActiveAt || now)
-            });
-            ops++;
-            imported++;
-          } else if (catKey === "device_requests") {
-            const reqId = String(r.requestId || generateShortId("REQ")).trim();
-            const empId = String(r.employeeId || "").trim().toUpperCase();
-            if (!empId) continue;
-            batch.set(doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, reqId), {
-              requestId: reqId,
-              employeeId: empId,
-              deviceId: String(r.deviceId || "DEV_IMPORT"),
-              deviceName: String(r.deviceName || "Web Browser"),
-              status: String(r.status || "pending"),
-              requestedAt: String(r.requestedAt || now)
-            });
-            ops++;
-            imported++;
-          } else if (catKey === "payslips") {
-            const slipId = String(r.payslipId || generateShortId("SLIP")).trim();
-            const empId = String(r.employeeId || "").trim().toUpperCase();
-            const periodId = safePeriodStr(r.periodId || "2026-10");
-            if (!empId) continue;
-            batch.set(doc(fbDb, COLLECTIONS.PAYSLIPS, slipId), {
-              payslipId: slipId,
-              employeeId: empId,
-              periodId,
-              fileName: String(r.fileName || `SLIP_${empId}_${periodId}.pdf`),
-              storageType: String(r.storageType || "AUTO_GENERATED"),
-              storagePath: String(r.storagePath || ""),
-              status: String(r.status || "published"),
-              uploadedBy: String(r.uploadedBy || adminEmail || "Admin"),
-              uploadedAt: String(r.uploadedAt || now)
-            });
-            ops++;
-            imported++;
-          } else if (catKey === "download_logs") {
-            const logId = String(r.logId || generateShortId("LOG")).trim();
-            const empId = String(r.employeeId || "").trim().toUpperCase();
-            if (!empId) continue;
-            batch.set(doc(fbDb, COLLECTIONS.DOWNLOAD_LOGS, logId), {
-              logId,
-              employeeId: empId,
-              periodId: safePeriodStr(r.periodId || "2026-10"),
-              deviceId: String(r.deviceId || "-"),
-              result: String(r.result || "success"),
-              downloadedAt: String(r.downloadedAt || now)
-            });
-            ops++;
-            imported++;
-          } else if (catKey === "audit_logs") {
-            const auditRef = doc(collection(fbDb, COLLECTIONS.AUDIT_LOGS));
-            batch.set(auditRef, {
-              timestamp: String(r.timestamp || now),
-              actor: String(r.actor || adminEmail || "Admin"),
-              action: String(r.action || "MIGRATE_AUDIT"),
-              details: String(r.details || "-")
-            });
-            ops++;
-            imported++;
-          }
       for (const r of rows) {
         if (catKey === "devices") {
           const empId = String(r.employeeId || "").trim().toUpperCase();
@@ -5674,17 +5654,9 @@
           imported++;
         }
 
-          if (ops >= BATCH_MAX) {
-            await flushBatch();
-            await flushImportBatch();
-          }
         if (ops >= BATCH_MAX) {
           await flushImportBatch();
         }
-
-        await flushBatch();
-        await flushImportBatch();
-        return imported;
       }
 
       await flushImportBatch();
@@ -5839,13 +5811,6 @@
         let batch = writeBatch(fbDb);
         let ops = 0;
 
-        async function flushBatch() {
-          async function flushDeleteBatch() {
-            if (ops > 0) {
-              await batch.commit();
-              batch = writeBatch(fbDb);
-              ops = 0;
-            }
         async function flushDeleteBatch() {
           if (ops > 0) {
             await batch.commit();
@@ -5854,8 +5819,6 @@
           }
         }
 
-          for (const d of docsToDelete) {
-            batch.delete(d.ref);
         for (const d of docsToDelete) {
           batch.delete(d.ref);
           ops++;
@@ -5864,62 +5827,23 @@
           if (catKey === "employees" && d.data().pinHash) {
             batch.delete(doc(fbDb, COLLECTIONS.PIN_DIRECTORY, d.data().pinHash));
             ops++;
-
-            // Bersihkan indeks PIN jika menghapus kategori employees
-            if (catKey === "employees" && d.data().pinHash) {
-              batch.delete(doc(fbDb, COLLECTIONS.PIN_DIRECTORY, d.data().pinHash));
-              ops++;
-            }
-
-            // Bersihkan file PDF & chunk jika menghapus kategori payslips
-            if (catKey === "payslips") {
-              const slipId = d.id;
-              try {
-                const chunksSnap = await getDocs(collection(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId, "chunks"));
-                for (const ch of chunksSnap.docs) {
-                  batch.delete(ch.ref);
-                  ops++;
-                  if (ops >= BATCH_MAX) await flushBatch();
-                  if (ops >= BATCH_MAX) await flushDeleteBatch();
-                }
-                batch.delete(doc(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId));
-                ops++;
-              } catch (e) { }
-            }
-
-            if (ops >= BATCH_MAX) {
-              await flushBatch();
-              await flushDeleteBatch();
-            }
           }
 
-          await flushBatch();
-          await flushDeleteBatch();
-
-          // Pastikan pin_directory bersih menyeluruh saat semua karyawan dihapus
-          if (catKey === "employees" && !cleanPeriod) {
           // Bersihkan file PDF & chunk jika menghapus kategori payslips
           if (catKey === "payslips") {
             const slipId = d.id;
             try {
-              const pinSnap = await getDocs(collection(fbDb, COLLECTIONS.PIN_DIRECTORY));
-              for (const pd of pinSnap.docs) {
-                batch.delete(pd.ref);
               const chunksSnap = await getDocs(collection(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId, "chunks"));
               for (const ch of chunksSnap.docs) {
                 batch.delete(ch.ref);
                 ops++;
-                if (ops >= BATCH_MAX) await flushBatch();
                 if (ops >= BATCH_MAX) await flushDeleteBatch();
               }
-              await flushBatch();
-              await flushDeleteBatch();
               batch.delete(doc(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId));
               ops++;
             } catch (e) { }
           }
 
-          return docsToDelete.length;
           if (ops >= BATCH_MAX) {
             await flushDeleteBatch();
           }
@@ -6152,18 +6076,6 @@
             onAuthStateChanged(fbAuth, async (user) => {
               if (user && !user.isAnonymous && user.email) {
                 try {
-                  const profile = await verifyAdminProfile(user);
-                  if (profile) {
-                    currentAdminUser = profile;
-                    syncAdminLabels(profile.email);
-                    const authAdminProfile = await verifyAdminProfile(user);
-                    if (authAdminProfile) {
-                      currentAdminUser = authAdminProfile;
-                      syncAdminLabels(authAdminProfile.email);
-                    } else {
-                      currentAdminUser = null;
-                    }
-                  } catch (e) {
                   const authAdminProfile = await verifyAdminProfile(user);
                   if (authAdminProfile) {
                     currentAdminUser = authAdminProfile;
@@ -6171,21 +6083,48 @@
                   } else {
                     currentAdminUser = null;
                   }
-                } else {
                 } catch (e) {
                   currentAdminUser = null;
+          if (!IS_PREVIEW && !isFirebaseConfigPlaceholder) {
+            ensureFirebaseReady()
+              .then(() => {
+                if (fbAuth && !fbAuthListenerAttached) {
+                  fbAuthListenerAttached = true;
+                  onAuthStateChanged(fbAuth, async (user) => {
+                    if (user && !user.isAnonymous && user.email) {
+                      try {
+                        const authAdminProfile = await verifyAdminProfile(user);
+                        if (authAdminProfile) {
+                          currentAdminUser = authAdminProfile;
+                          syncAdminLabels(authAdminProfile.email);
+                        } else {
+                          currentAdminUser = null;
+                        }
+                      } catch (e) {
+                        currentAdminUser = null;
+                      }
+                    } else {
+                      currentAdminUser = null;
+                    }
+                  });
                 }
-              });
               } else {
                 currentAdminUser = null;
               }
             });
+              })
+              .catch((err) => {
+                showGasToast("Gagal menghubungkan Firebase SDK: " + (err && err.message ? err.message : "Periksa koneksi"), "error");
+              });
           }
         }
 
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", initApp);
-        } else {
-          initApp();
-        }
+          if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initApp);
+          } else {
+            initApp();
+          }
+          console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.4 | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
+          console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.5 Blogger-Safe | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
+})();
 </script>
