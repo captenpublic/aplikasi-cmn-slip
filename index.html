@@ -55,11 +55,6 @@
   }
 
   #cyber-slipgaji-app {
-    position: fixed;
-    inset: 0;
-    z-index: 99990;
-    overflow-y: auto;
-    overflow-x: hidden;
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
@@ -1822,7 +1817,7 @@
 
   // PASTE FIREBASE CONFIG ANDA DI SINI (dari Firebase Console -> Project Settings -> Web App)
   const firebaseConfig = {
-   apiKey: "AIzaSyAz6wOpqYazAbQuSsKpIUZmT7k7dYX6TFE",
+    apiKey: "AIzaSyAz6wOpqYazAbQuSsKpIUZmT7k7dYX6TFE",
   authDomain: "aplikasi-unduh-slip.firebaseapp.com",
   projectId: "aplikasi-unduh-slip",
   storageBucket: "aplikasi-unduh-slip.firebasestorage.app",
@@ -2245,16 +2240,18 @@
 
     try {
       const cred = await signInWithEmailAndPassword(fbAuth, cleanEmail, cleanPass);
-      const profile = await verifyAdminProfile(cred.user);
       let profile = null;
+      let adminLoginProfile = null;
       try {
         profile = await verifyAdminProfile(cred.user);
+        adminLoginProfile = await verifyAdminProfile(cred.user);
       } catch (fsErr) {
         await signOut(fbAuth);
         const fsCode = (fsErr && fsErr.code) ? fsErr.code : "firestore-error";
         let fsMsg = "Autentikasi berhasil, tetapi gagal mengakses Firestore (" + fsCode + "): " + (fsErr && fsErr.message ? fsErr.message : "");
         if (fsCode === "permission-denied") {
           fsMsg = "Akses Firestore ditolak (permission-denied). Publish ulang file firestore.rules terbaru di Firebase Console → Firestore Database → Rules.";
+          fsMsg = "Akses Firestore ditolak (permission-denied). Publish ulang file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules.";
         } else if (fsCode === "not-found" || fsCode === "unavailable" || fsCode === "failed-precondition") {
           fsMsg = "Cloud Firestore belum aktif/tidak terjangkau (" + fsCode + "). Pastikan Firestore Database sudah dibuat di Firebase Console.";
         }
@@ -2262,39 +2259,37 @@
       }
 
       if (!profile) {
+      if (!adminLoginProfile) {
         await signOut(fbAuth);
         return {
           success: false,
           code: "NOT_ADMIN",
-          message: "Akun berhasil autentikasi, namun belum terdaftar di koleksi 'admin_users' Firestore."
           message: "Akun berhasil autentikasi, namun tidak memiliki profil admin yang valid."
         };
       }
       await writeAuditLog(profile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
       return { success: true, message: "Login Berhasil", data: profile };
+      await writeAuditLog(adminLoginProfile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
+      return { success: true, message: "Login Berhasil", data: adminLoginProfile };
     } catch (err) {
-      let msg = "Email atau kata sandi admin salah!";
-      if (err.code === "auth/too-many-requests") {
-        msg = "Terlalu banyak percobaan login. Silakan coba beberapa saat lagi.";
-      } else if (err.code === "auth/network-request-failed") {
       const errCode = (err && err.code) ? err.code : "AUTH_ERROR";
       let msg = "Gagal login (" + errCode + "): " + (err && err.message ? err.message : "Email atau kata sandi admin salah!");
       if (errCode === "auth/invalid-credential" || errCode === "auth/wrong-password" || errCode === "auth/user-not-found" || errCode === "auth/invalid-email") {
         msg = "Email atau kata sandi admin salah! Pastikan akun Admin sudah ditambahkan di Firebase Console → Authentication → Users.";
+        msg = "Email atau kata sandi admin salah! Pastikan akun Admin sudah ditambahkan di Firebase Console -> Authentication -> Users.";
       } else if (errCode === "auth/operation-not-allowed") {
         msg = "Login Email/Password belum diaktifkan di Firebase Console → Authentication → Sign-in method.";
+        msg = "Login Email/Password belum diaktifkan di Firebase Console -> Authentication -> Sign-in method.";
       } else if (errCode === "auth/unauthorized-domain") {
         msg = "Domain situs ini (" + window.location.hostname + ") belum ditambahkan di Firebase Console → Authentication → Settings → Authorized domains.";
+        msg = "Domain situs ini (" + window.location.hostname + ") belum ditambahkan di Firebase Console -> Authentication -> Settings -> Authorized domains.";
       } else if (errCode === "auth/too-many-requests") {
         msg = "Terlalu banyak percobaan login. Tunggu beberapa menit lalu coba lagi.";
       } else if (errCode === "auth/network-request-failed") {
         msg = "Koneksi internet bermasalah saat menghubungi Firebase.";
-      } else if (err.code === "auth/invalid-api-key" || err.code === "auth/configuration-not-found") {
-        msg = "Konfigurasi firebaseConfig belum benar atau Authentication Email/Password belum diaktifkan.";
       } else if (errCode === "auth/invalid-api-key" || errCode === "auth/configuration-not-found" || errCode === "auth/api-key-not-valid.-please-pass-a-valid-api-key.") {
         msg = "Konfigurasi firebaseConfig tidak valid. Periksa kembali apiKey, authDomain, dan projectId dari Firebase Console.";
       }
-      return { success: false, code: err.code || "AUTH_ERROR", message: msg };
       return { success: false, code: errCode, message: msg };
     }
   }
@@ -5085,6 +5080,7 @@
     let ops = 0;
 
     async function flushBatch() {
+    async function flushImportBatch() {
       if (ops > 0) {
         await batch.commit();
         batch = writeBatch(fbDb);
@@ -5167,10 +5163,12 @@
 
       if (ops >= BATCH_MAX) {
         await flushBatch();
+        await flushImportBatch();
       }
     }
 
     await flushBatch();
+    await flushImportBatch();
     return imported;
   }
 
@@ -5323,6 +5321,7 @@
     let ops = 0;
 
     async function flushBatch() {
+    async function flushDeleteBatch() {
       if (ops > 0) {
         await batch.commit();
         batch = writeBatch(fbDb);
@@ -5349,6 +5348,7 @@
             batch.delete(ch.ref);
             ops++;
             if (ops >= BATCH_MAX) await flushBatch();
+            if (ops >= BATCH_MAX) await flushDeleteBatch();
           }
           batch.delete(doc(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId));
           ops++;
@@ -5357,10 +5357,12 @@
 
       if (ops >= BATCH_MAX) {
         await flushBatch();
+        await flushDeleteBatch();
       }
     }
 
     await flushBatch();
+    await flushDeleteBatch();
 
     // Pastikan pin_directory bersih menyeluruh saat semua karyawan dihapus
     if (catKey === "employees" && !cleanPeriod) {
@@ -5370,8 +5372,10 @@
           batch.delete(pd.ref);
           ops++;
           if (ops >= BATCH_MAX) await flushBatch();
+          if (ops >= BATCH_MAX) await flushDeleteBatch();
         }
         await flushBatch();
+        await flushDeleteBatch();
       } catch (e) {}
     }
 
@@ -5591,6 +5595,10 @@
             if (profile) {
               currentAdminUser = profile;
               syncAdminLabels(profile.email);
+            const authAdminProfile = await verifyAdminProfile(user);
+            if (authAdminProfile) {
+              currentAdminUser = authAdminProfile;
+              syncAdminLabels(authAdminProfile.email);
             } else {
               currentAdminUser = null;
             }
