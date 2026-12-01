@@ -2297,7 +2297,7 @@
   // =========================================================================
   let initializeApp, getApps, getApp;
   let getAuth, signInWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged;
-  let getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch;
+  let getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, limit, writeBatch;
   let getStorage, storageRef, uploadString, getBytes;
 
   // Nama Koleksi Firestore (100% Konsisten dengan Struktur Tabel Sebelumnya)
@@ -2375,6 +2375,7 @@
         deleteDoc = fsMod.deleteDoc;
         query = fsMod.query;
         where = fsMod.where;
+        limit = fsMod.limit;
         writeBatch = fsMod.writeBatch;
 
         if (stMod) {
@@ -2806,36 +2807,63 @@
           return { success: false, code: "INVALID_PIN", message: "PIN 6-digit salah atau tidak ditemukan." };
         }
         if (emp.status !== "active") {
-          return { success: false, code: "ACCOUNT_INACTIVE", message: "Akun karyawan dinonaktifkan." };
-        }
-
-        const activeDev = previewStore.devices.find(
-          (d) => d.employeeId === emp.employeeId && d.deviceId === cleanDeviceId && d.status === "active"
-        );
-
-        if (!activeDev) {
-          const existsPending = previewStore.device_requests.some(
-            (r) => r.employeeId === emp.employeeId && r.deviceId === cleanDeviceId && r.status === "pending"
-          );
-          if (!existsPending) {
-            previewStore.device_requests.push({
-              requestId: generateShortId("REQ"),
-              employeeId: emp.employeeId,
-              deviceId: cleanDeviceId,
-              deviceName: cleanDeviceName,
-              status: "pending",
-              requestedAt: new Date().toISOString()
-            });
-            await writeAuditLog("SYSTEM", "DEVICE_PENDING", `Permintaan perangkat baru ${cleanDeviceName} oleh ${emp.fullName}`);
-          }
           return {
             success: false,
-            code: "DEVICE_PENDING",
-            message: "Perangkat belum disetujui. Permintaan telah dikirim ke Admin untuk verifikasi!"
+            code: "ACCOUNT_INACTIVE",
+            message: "Akun/PIN Anda terblokir atau dinonaktifkan. Silakan hubungi Admin untuk aktivasi atau reset PIN!"
           };
         }
 
-        activeDev.lastActiveAt = new Date().toISOString();
+        const existingDev = previewStore.devices.find(
+          (d) => d.employeeId === emp.employeeId && d.deviceId === cleanDeviceId
+        );
+        let activeDev = existingDev && existingDev.status === "active" ? existingDev : null;
+
+        if (!activeDev) {
+          const empDevices = previewStore.devices.filter((d) => d.employeeId === emp.employeeId);
+          if (empDevices.length === 0) {
+            // Login pertama kali dengan PIN valid: auto-bind perangkat tanpa perlu persetujuan Admin
+            const now = new Date().toISOString();
+            activeDev = {
+              deviceId: cleanDeviceId,
+              employeeId: emp.employeeId,
+              deviceName: cleanDeviceName,
+              status: "active",
+              registeredAt: now,
+              lastActiveAt: now
+            };
+            previewStore.devices.push(activeDev);
+            await writeAuditLog("SYSTEM", "DEVICE_AUTO_BIND", `Registrasi otomatis perangkat pertama ${cleanDeviceName} oleh ${emp.fullName}`);
+          } else {
+            const isRevokedThisDevice = Boolean(existingDev && existingDev.status === "revoked");
+            const existsPending = previewStore.device_requests.some(
+              (r) => r.employeeId === emp.employeeId && r.deviceId === cleanDeviceId && r.status === "pending"
+            );
+            if (!existsPending) {
+              previewStore.device_requests.push({
+                requestId: generateShortId("REQ"),
+                employeeId: emp.employeeId,
+                deviceId: cleanDeviceId,
+                deviceName: cleanDeviceName,
+                status: "pending",
+                requestedAt: new Date().toISOString()
+              });
+              const reasonText = isRevokedThisDevice
+                ? `Permintaan aktivasi ulang perangkat dicabut (${cleanDeviceName}) oleh ${emp.fullName}`
+                : `Permintaan ganti HP (${cleanDeviceName}) oleh ${emp.fullName}`;
+              await writeAuditLog("SYSTEM", "DEVICE_PENDING", reasonText);
+            }
+            return {
+              success: false,
+              code: "DEVICE_PENDING",
+              message: isRevokedThisDevice
+                ? "Perangkat ini dicabut/diblokir Admin. Permintaan aktivasi ulang telah dikirim ke Admin untuk persetujuan/reset!"
+                : "Terdeteksi pergantian HP / perangkat baru. Permintaan verifikasi telah dikirim ke Admin untuk persetujuan!"
+            };
+          }
+        } else {
+          activeDev.lastActiveAt = new Date().toISOString();
+        }
 
         const payslips = previewStore.payslips
           .filter((s) => s.employeeId === emp.employeeId && s.status === "published")
@@ -2889,48 +2917,97 @@
         return { success: false, code: "INVALID_PIN", message: "PIN 6-digit salah atau tidak ditemukan." };
       }
       if (employee.status !== "active") {
-        return { success: false, code: "ACCOUNT_INACTIVE", message: "Akun karyawan dinonaktifkan." };
+        return {
+          success: false,
+          code: "ACCOUNT_INACTIVE",
+          message: "Akun/PIN Anda terblokir atau dinonaktifkan. Silakan hubungi Admin untuk aktivasi atau reset PIN!"
+        };
       }
 
-      // Validasi Device Binding (1 Perangkat Aktif per Karyawan)
+      // Validasi Device Binding (1 Perangkat Aktif per Karyawan):
+      // - Login pertama kali (belum ada perangkat terdaftar): auto-bind langsung masuk tanpa persetujuan Admin
+      // - Login ulang di HP yang sama (status active): langsung masuk
+      // - Ganti HP atau perangkat pernah dicabut/diblokir: butuh persetujuan / reset Admin
       const devDocId = `${employee.employeeId}_${cleanDeviceId}`;
       const devRef = doc(fbDb, COLLECTIONS.DEVICES, devDocId);
       const devSnap = await getDoc(devRef);
       const isDeviceActive = devSnap.exists() && devSnap.data().status === "active";
+      let didAutoBind = false;
 
       if (!isDeviceActive) {
-        const reqDocId = `REQ_${employee.employeeId}_${cleanDeviceId}`;
-        const existingReqRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, reqDocId);
-        const existingReqSnap = await getDoc(existingReqRef);
-        const alreadyPending = existingReqSnap.exists() && existingReqSnap.data().status === "pending";
+        const isRevokedThisDevice = devSnap.exists() && devSnap.data().status === "revoked";
+        let hasAnyDeviceRecord = devSnap.exists();
 
-        if (!alreadyPending) {
-          const requestId = generateShortId("REQ");
-          // Buat dokumen request baru dengan ID deterministik untuk mencegah duplikat request pending
-          await setDoc(existingReqRef, {
-            requestId: reqDocId,
-            displayId: requestId,
-            employeeId: employee.employeeId,
-            deviceId: cleanDeviceId,
-            deviceName: cleanDeviceName,
-            status: "pending",
-            requestedAt: new Date().toISOString()
-          });
-          await writeAuditLog("SYSTEM", "DEVICE_PENDING", `Permintaan perangkat baru ${cleanDeviceName} oleh ${employee.fullName}`);
+        if (!hasAnyDeviceRecord) {
+          const empDevicesSnap = await getDocs(
+            query(
+              collection(fbDb, COLLECTIONS.DEVICES),
+              where("employeeId", "==", employee.employeeId),
+              limit(1)
+            )
+          );
+          hasAnyDeviceRecord = !empDevicesSnap.empty;
         }
 
-        return {
-          success: false,
-          code: "DEVICE_PENDING",
-          message: "Perangkat belum disetujui. Permintaan telah dikirim ke Admin untuk verifikasi!"
-        };
+        if (!hasAnyDeviceRecord) {
+          // Login pertama kali dengan PIN valid: ikat perangkat otomatis & langsung masuk
+          const now = new Date().toISOString();
+          await setDoc(devRef, {
+            deviceId: cleanDeviceId,
+            employeeId: employee.employeeId,
+            deviceName: cleanDeviceName,
+            status: "active",
+            registeredAt: now,
+            lastActiveAt: now
+          });
+          await writeAuditLog(
+            "SYSTEM",
+            "DEVICE_AUTO_BIND",
+            `Registrasi otomatis perangkat pertama ${cleanDeviceName} oleh ${employee.fullName}`
+          );
+          didAutoBind = true;
+        } else {
+          // Karyawan ganti HP atau perangkat dicabut/diblokir Admin -> kirim request persetujuan Admin
+          const reqDocId = `REQ_${employee.employeeId}_${cleanDeviceId}`;
+          const existingReqRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, reqDocId);
+          const existingReqSnap = await getDoc(existingReqRef);
+          const alreadyPending = existingReqSnap.exists() && existingReqSnap.data().status === "pending";
+
+          if (!alreadyPending) {
+            const requestId = generateShortId("REQ");
+            // Buat dokumen request baru dengan ID deterministik untuk mencegah duplikat request pending
+            await setDoc(existingReqRef, {
+              requestId: reqDocId,
+              displayId: requestId,
+              employeeId: employee.employeeId,
+              deviceId: cleanDeviceId,
+              deviceName: cleanDeviceName,
+              status: "pending",
+              requestedAt: new Date().toISOString()
+            });
+            const reasonText = isRevokedThisDevice
+              ? `Permintaan aktivasi ulang perangkat dicabut (${cleanDeviceName}) oleh ${employee.fullName}`
+              : `Permintaan ganti HP (${cleanDeviceName}) oleh ${employee.fullName}`;
+            await writeAuditLog("SYSTEM", "DEVICE_PENDING", reasonText);
+          }
+
+          return {
+            success: false,
+            code: "DEVICE_PENDING",
+            message: isRevokedThisDevice
+              ? "Perangkat ini dicabut/diblokir Admin. Permintaan aktivasi ulang telah dikirim ke Admin untuk persetujuan/reset!"
+              : "Terdeteksi pergantian HP / perangkat baru. Permintaan verifikasi telah dikirim ke Admin untuk persetujuan!"
+          };
+        }
       }
 
-      // Perbarui lastActiveAt perangkat terverifikasi
-      try {
-        await updateDoc(devRef, { lastActiveAt: new Date().toISOString() });
-      } catch (e) {
-        console.warn("Tidak dapat memperbarui lastActiveAt:", e.message);
+      // Perbarui lastActiveAt perangkat terverifikasi (lewati jika baru saja auto-bind)
+      if (!didAutoBind) {
+        try {
+          await updateDoc(devRef, { lastActiveAt: new Date().toISOString() });
+        } catch (e) {
+          console.warn("Tidak dapat memperbarui lastActiveAt:", e.message);
+        }
       }
 
       // Ambil Daftar Slip Gaji Published Milik Karyawan Ini
@@ -6111,6 +6188,6 @@
           } else {
             initApp();
           }
-          console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.5 Blogger-Safe | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
+          console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.6 Blogger-Safe | Auto-Bind | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
 })();
 </script>
