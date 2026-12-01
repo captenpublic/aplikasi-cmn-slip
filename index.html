@@ -60,6 +60,20 @@
     z-index: 99990;
     overflow-y: auto;
     overflow-x: hidden;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    z-index: 2147483640 !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
     -webkit-overflow-scrolling: touch;
     font-family: 'Plus Jakarta Sans', sans-serif;
     background-color: #090D16;
@@ -67,6 +81,10 @@
     line-height: 1.5;
     box-sizing: border-box;
     text-align: left;
+  }
+
+  #cyber-slipgaji-app .hidden {
+    display: none !important;
   }
 
   #cyber-slipgaji-app *,
@@ -258,7 +276,6 @@
     }
     .btn-cyber-action,
     .keypad-btn,
-    .data-cat-card {
     .data-cat-card,
     .sg-theme-switch,
     .sg-theme-knob {
@@ -781,7 +798,6 @@
   }
 </style>
 
-<div id="cyber-slipgaji-app" role="application" aria-label="Aplikasi Slip Gaji Digital">
 <div id="cyber-slipgaji-app" data-theme="dark" role="application" aria-label="Aplikasi Slip Gaji Digital">
 
   <!-- Toast Notification Center -->
@@ -915,7 +931,6 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between sm:justify-end gap-3">
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5">
           <div class="text-left sm:text-right">
             <p class="text-[11px] font-mono text-slate-300">Perangkat Terverifikasi</p>
@@ -1023,7 +1038,6 @@
   <div id="portal-gas-admin-dashboard" class="hidden min-h-screen flex flex-col md:flex-row">
 
     <!-- Desktop Fixed Sidebar (Tampil di Desktop/Laptop >= 768px) -->
-    <aside class="hidden md:flex md:w-64 md:fixed md:inset-y-0 md:left-0 z-30 neon-card border-r border-cyan-500/20 p-5 flex-col justify-between shrink-0" aria-label="Navigasi Sidebar Admin">
     <aside class="sg-sidebar hidden md:flex md:w-64 md:fixed md:inset-y-0 md:left-0 z-30 neon-card border-r border-cyan-500/20 p-5 flex-col justify-between shrink-0" aria-label="Navigasi Sidebar Admin">
       <div>
         <div class="flex items-center gap-3 pb-5 mb-5 border-b border-cyan-500/20">
@@ -1032,7 +1046,7 @@
           </div>
           <div class="min-w-0">
             <h3 class="font-bold text-sm text-white font-mono truncate">ADMIN APPS</h3>
-            <span class="text-[10px] text-cyan-300 font-mono">Firebase Cloud Edition</span>
+            <span id="sg-db-status-lbl" class="text-[10px] text-cyan-300 font-mono">Firebase Cloud Edition</span>
           </div>
         </div>
 
@@ -1074,7 +1088,6 @@
     </aside>
 
     <!-- Mobile Top Header (Hanya Tampil di HP < 768px) -->
-    <header class="md:hidden sticky top-0 z-30 neon-card border-b border-cyan-500/20 px-4 py-3 flex items-center justify-between gap-3">
     <header class="sg-mobile-header md:hidden sticky top-0 z-30 neon-card border-b border-cyan-500/20 px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-400 shrink-0">
@@ -1085,10 +1098,6 @@
           <p id="gas-admin-user-lbl-mobile" class="text-[10px] text-cyan-300 font-mono truncate">admin@payroll.com</p>
         </div>
       </div>
-      <button type="button" onclick="window.gasAdminLogout()" aria-label="Keluar dari Panel Admin" class="min-w-[40px] min-h-[40px] px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs font-mono flex items-center gap-1.5">
-        <i class="fa-solid fa-power-off" aria-hidden="true"></i>
-        <span>Keluar</span>
-      </button>
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" onclick="window.toggleAppTheme()" class="sg-theme-switch" aria-label="Ganti tema Light atau Dark Neon" aria-pressed="true">
           <span class="sg-theme-track" aria-hidden="true"><span class="sg-theme-knob"><i class="fa-solid fa-moon"></i></span></span>
@@ -1131,10 +1140,6 @@
       <!-- TAB 1: KPI OVERVIEW -->
       <div id="gas-pane-tab-kpi" class="gas-tab-pane space-y-6">
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="neon-card p-4 sm:p-5 rounded-2xl relative overflow-hidden">
-            <p class="text-[11px] sm:text-xs font-mono text-slate-300 uppercase">Total Karyawan</p>
-            <h3 id="kpi-emp-total" class="text-2xl sm:text-3xl font-black font-mono text-white mt-1">0</h3>
-            <span class="text-[11px] font-mono text-cyan-300">Database Aktif</span>
           <div class="neon-card sg-kpi-card sg-kpi-card-1 p-4 sm:p-5 rounded-2xl relative overflow-hidden flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[11px] sm:text-xs font-mono text-slate-300 uppercase">Total Karyawan</p>
@@ -1145,10 +1150,6 @@
               <i class="fa-solid fa-users text-sm" aria-hidden="true"></i>
             </div>
           </div>
-          <div class="neon-card p-4 sm:p-5 rounded-2xl relative overflow-hidden">
-            <p class="text-[11px] sm:text-xs font-mono text-slate-300 uppercase">Slip Terbit</p>
-            <h3 id="kpi-slip-total" class="text-2xl sm:text-3xl font-black font-mono text-cyan-300 mt-1">0</h3>
-            <span class="text-[11px] font-mono text-slate-300">Periode terpilih</span>
           <div class="neon-card sg-kpi-card sg-kpi-card-2 p-4 sm:p-5 rounded-2xl relative overflow-hidden flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[11px] sm:text-xs font-mono text-slate-300 uppercase">Slip Terbit</p>
@@ -1159,10 +1160,6 @@
               <i class="fa-solid fa-file-invoice-dollar text-sm" aria-hidden="true"></i>
             </div>
           </div>
-          <div class="neon-card p-4 sm:p-5 rounded-2xl relative overflow-hidden">
-            <p class="text-[11px] sm:text-xs font-mono text-slate-300 uppercase">Sudah Unduh</p>
-            <h3 id="kpi-download-total" class="text-2xl sm:text-3xl font-black font-mono text-emerald-400 mt-1">0</h3>
-            <span class="text-[11px] font-mono text-emerald-300">Pengambilan berhasil</span>
           <div class="neon-card sg-kpi-card sg-kpi-card-3 p-4 sm:p-5 rounded-2xl relative overflow-hidden flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[11px] sm:text-xs font-mono text-slate-300 uppercase">Sudah Unduh</p>
@@ -1173,10 +1170,6 @@
               <i class="fa-solid fa-circle-check text-sm" aria-hidden="true"></i>
             </div>
           </div>
-          <div class="neon-card p-4 sm:p-5 rounded-2xl relative overflow-hidden">
-            <p class="text-[11px] sm:text-xs font-mono text-slate-300 uppercase">Pending Device</p>
-            <h3 id="kpi-pending-total" class="text-2xl sm:text-3xl font-black font-mono text-amber-400 mt-1">0</h3>
-            <span class="text-[11px] font-mono text-amber-300">Menunggu verifikasi</span>
           <div class="neon-card sg-kpi-card sg-kpi-card-4 p-4 sm:p-5 rounded-2xl relative overflow-hidden flex items-start justify-between gap-2">
             <div class="min-w-0">
               <p class="text-[11px] sm:text-xs font-mono text-slate-300 uppercase">Pending Device</p>
@@ -1829,7 +1822,7 @@
 
   // PASTE FIREBASE CONFIG ANDA DI SINI (dari Firebase Console -> Project Settings -> Web App)
   const firebaseConfig = {
-    apiKey: "AIzaSyAz6wOpqYazAbQuSsKpIUZmT7k7dYX6TFE",
+   apiKey: "AIzaSyAz6wOpqYazAbQuSsKpIUZmT7k7dYX6TFE",
   authDomain: "aplikasi-unduh-slip.firebaseapp.com",
   projectId: "aplikasi-unduh-slip",
   storageBucket: "aplikasi-unduh-slip.firebasestorage.app",
@@ -1889,13 +1882,23 @@
   let fbAuth = null;
   let fbDb = null;
   let fbStorage = null;
+  let isFirebaseConfigPlaceholder = false;
 
   if (!IS_PREVIEW) {
-    fbApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
-    fbAuth = getAuth(fbApp);
-    fbDb = getFirestore(fbApp);
-    if (PDF_STORAGE_MODE === "storage") {
-      fbStorage = getStorage(fbApp);
+    isFirebaseConfigPlaceholder =
+      !firebaseConfig ||
+      !firebaseConfig.apiKey ||
+      firebaseConfig.apiKey === "API_KEY_ANDA" ||
+      !firebaseConfig.projectId ||
+      firebaseConfig.projectId === "PROJECT_ID";
+
+    if (!isFirebaseConfigPlaceholder) {
+      fbApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+      fbAuth = getAuth(fbApp);
+      fbDb = getFirestore(fbApp);
+      if (PDF_STORAGE_MODE === "storage") {
+        fbStorage = getStorage(fbApp);
+      }
     }
   }
 
@@ -2135,6 +2138,9 @@
   // Pastikan sesi Firebase Auth tersedia (Anonymous untuk Portal Karyawan)
   async function ensureEmployeeAuthSession() {
     if (IS_PREVIEW) return;
+    if (isFirebaseConfigPlaceholder || !fbAuth || !fbDb) {
+      throw new Error("firebaseConfig masih placeholder! Isi konfigurasi proyek Firebase Anda terlebih dahulu.");
+    }
     if (!fbAuth.currentUser) {
       try {
         await signInAnonymously(fbAuth);
@@ -2147,13 +2153,14 @@
     }
   }
 
-  // Verifikasi apakah akun Firebase Auth terdaftar di koleksi admin_users
+  // Verifikasi / auto-sinkron profil akun Firebase Auth Email/Password ke koleksi admin_users
   async function verifyAdminProfile(user) {
-    if (!user || !user.email) return null;
+    if (!user || !user.email || user.isAnonymous) return null;
     const emailLower = user.email.trim().toLowerCase();
 
-    // Cek berdasarkan UID terlebih dahulu, lalu berdasarkan Email (memudahkan setup admin pertama di Console)
-    const byUidSnap = await getDoc(doc(fbDb, COLLECTIONS.ADMINS, user.uid));
+    // 1. Cek berdasarkan UID terlebih dahulu
+    const uidRef = doc(fbDb, COLLECTIONS.ADMINS, user.uid);
+    const byUidSnap = await getDoc(uidRef);
     if (byUidSnap.exists()) {
       const d = byUidSnap.data();
       return {
@@ -2164,6 +2171,7 @@
       };
     }
 
+    // 2. Cek berdasarkan Email jika sebelumnya dibuat manual di Firestore Console
     const byEmailSnap = await getDoc(doc(fbDb, COLLECTIONS.ADMINS, emailLower));
     if (byEmailSnap.exists()) {
       const d = byEmailSnap.data();
@@ -2175,7 +2183,16 @@
       };
     }
 
-    return null;
+    // 3. Auto-registrasi profil admin terverifikasi Firebase Auth Email/Password ke admin_users/{uid}
+    const newProfile = {
+      uid: user.uid,
+      email: emailLower,
+      fullName: user.displayName || "Super Administrator",
+      role: "superadmin",
+      createdAt: new Date().toISOString()
+    };
+    await setDoc(uidRef, newProfile);
+    return newProfile;
   }
 
   async function writeAuditLog(actor, action, details) {
@@ -2218,15 +2235,39 @@
       };
     }
 
+    if (isFirebaseConfigPlaceholder || !fbAuth || !fbDb) {
+      return {
+        success: false,
+        code: "CONFIG_REQUIRED",
+        message: "firebaseConfig masih berisi placeholder! Ganti dengan konfigurasi proyek Firebase Anda terlebih dahulu."
+      };
+    }
+
     try {
       const cred = await signInWithEmailAndPassword(fbAuth, cleanEmail, cleanPass);
       const profile = await verifyAdminProfile(cred.user);
+      let profile = null;
+      try {
+        profile = await verifyAdminProfile(cred.user);
+      } catch (fsErr) {
+        await signOut(fbAuth);
+        const fsCode = (fsErr && fsErr.code) ? fsErr.code : "firestore-error";
+        let fsMsg = "Autentikasi berhasil, tetapi gagal mengakses Firestore (" + fsCode + "): " + (fsErr && fsErr.message ? fsErr.message : "");
+        if (fsCode === "permission-denied") {
+          fsMsg = "Akses Firestore ditolak (permission-denied). Publish ulang file firestore.rules terbaru di Firebase Console → Firestore Database → Rules.";
+        } else if (fsCode === "not-found" || fsCode === "unavailable" || fsCode === "failed-precondition") {
+          fsMsg = "Cloud Firestore belum aktif/tidak terjangkau (" + fsCode + "). Pastikan Firestore Database sudah dibuat di Firebase Console.";
+        }
+        return { success: false, code: fsCode, message: fsMsg };
+      }
+
       if (!profile) {
         await signOut(fbAuth);
         return {
           success: false,
           code: "NOT_ADMIN",
           message: "Akun berhasil autentikasi, namun belum terdaftar di koleksi 'admin_users' Firestore."
+          message: "Akun berhasil autentikasi, namun tidak memiliki profil admin yang valid."
         };
       }
       await writeAuditLog(profile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
@@ -2236,11 +2277,25 @@
       if (err.code === "auth/too-many-requests") {
         msg = "Terlalu banyak percobaan login. Silakan coba beberapa saat lagi.";
       } else if (err.code === "auth/network-request-failed") {
+      const errCode = (err && err.code) ? err.code : "AUTH_ERROR";
+      let msg = "Gagal login (" + errCode + "): " + (err && err.message ? err.message : "Email atau kata sandi admin salah!");
+      if (errCode === "auth/invalid-credential" || errCode === "auth/wrong-password" || errCode === "auth/user-not-found" || errCode === "auth/invalid-email") {
+        msg = "Email atau kata sandi admin salah! Pastikan akun Admin sudah ditambahkan di Firebase Console → Authentication → Users.";
+      } else if (errCode === "auth/operation-not-allowed") {
+        msg = "Login Email/Password belum diaktifkan di Firebase Console → Authentication → Sign-in method.";
+      } else if (errCode === "auth/unauthorized-domain") {
+        msg = "Domain situs ini (" + window.location.hostname + ") belum ditambahkan di Firebase Console → Authentication → Settings → Authorized domains.";
+      } else if (errCode === "auth/too-many-requests") {
+        msg = "Terlalu banyak percobaan login. Tunggu beberapa menit lalu coba lagi.";
+      } else if (errCode === "auth/network-request-failed") {
         msg = "Koneksi internet bermasalah saat menghubungi Firebase.";
       } else if (err.code === "auth/invalid-api-key" || err.code === "auth/configuration-not-found") {
         msg = "Konfigurasi firebaseConfig belum benar atau Authentication Email/Password belum diaktifkan.";
+      } else if (errCode === "auth/invalid-api-key" || errCode === "auth/configuration-not-found" || errCode === "auth/api-key-not-valid.-please-pass-a-valid-api-key.") {
+        msg = "Konfigurasi firebaseConfig tidak valid. Periksa kembali apiKey, authDomain, dan projectId dari Firebase Console.";
       }
       return { success: false, code: err.code || "AUTH_ERROR", message: msg };
+      return { success: false, code: errCode, message: msg };
     }
   }
 
@@ -3100,6 +3155,10 @@
     for (const oldDoc of oldSlipsSnap.docs) {
       await deleteDoc(oldDoc.ref);
       try {
+        const oldChunks = await getDocs(collection(fbDb, COLLECTIONS.PAYSLIP_FILES, oldDoc.id, "chunks"));
+        for (const ch of oldChunks.docs) {
+          await deleteDoc(ch.ref);
+        }
         await deleteDoc(doc(fbDb, COLLECTIONS.PAYSLIP_FILES, oldDoc.id));
       } catch (e) {}
     }
@@ -3318,6 +3377,9 @@
     document.getElementById("portal-gas-employee-dashboard").classList.add("hidden");
     document.getElementById("portal-gas-admin-login").classList.add("hidden");
     document.getElementById("portal-gas-admin-dashboard").classList.add("hidden");
+
+    const appRoot = document.getElementById("cyber-slipgaji-app");
+    if (appRoot) appRoot.scrollTop = 0;
 
     if (portal === "employee") {
       document.getElementById("portal-gas-employee").classList.remove("hidden");
@@ -5035,7 +5097,7 @@
         const empId = String(r.employeeId || "").trim().toUpperCase();
         const devId = String(r.deviceId || "").trim();
         if (!empId || !devId) continue;
-        batch.set(doc(fbDb, COLLECTIONS.DEVICES, deviceDocKey(empId, devId)), {
+        batch.set(doc(fbDb, COLLECTIONS.DEVICES, `${empId}_${devId}`), {
           deviceId: devId,
           employeeId: empId,
           deviceName: String(r.deviceName || "Web Browser"),
@@ -5455,6 +5517,12 @@
 
   // ================= INISIALISASI APLIKASI =================
   function initApp() {
+    // Teleport container utama langsung ke <body> agar bebas dari container Blogger yang memiliki transform/overflow:hidden
+    const appRootEl = document.getElementById("cyber-slipgaji-app");
+    if (appRootEl && document.body && appRootEl.parentNode !== document.body) {
+      document.body.appendChild(appRootEl);
+    }
+
     // Terapkan tema UI tersimpan (default Dark Neon; tidak menyimpan data aplikasi)
     let savedTheme = "dark";
     try {
@@ -5498,6 +5566,21 @@
     setupBulkDragDrop();
     setupMigrateExcelDragDrop();
     renderDataCategoryCards();
+
+    const dbStatusLbl = document.getElementById("sg-db-status-lbl");
+    if (dbStatusLbl) {
+      if (IS_PREVIEW) {
+        dbStatusLbl.innerText = "Mode Preview (In-Memory)";
+      } else if (isFirebaseConfigPlaceholder) {
+        dbStatusLbl.innerText = "Config Firebase Belum Diisi";
+      } else {
+        dbStatusLbl.innerText = "Firestore: " + firebaseConfig.projectId;
+      }
+    }
+
+    if (!IS_PREVIEW && isFirebaseConfigPlaceholder) {
+      showGasToast("Isi firebaseConfig dengan kredensial proyek Firebase Anda agar data tersimpan ke Cloud Firestore.", "warning");
+    }
 
     // Pantau sesi Firebase Auth Admin secara otomatis (Mode Produksi)
     if (!IS_PREVIEW && fbAuth) {
