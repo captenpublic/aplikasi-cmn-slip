@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#090D16">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090D16'/%3E%3Cpath d='M32 14l14 6v12c0 9-6 16-14 18-8-2-14-9-14-18V20l14-6z' fill='none' stroke='%2300F0FF' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml"
+  href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090D16'/%3E%3Cpath d='M32 14l14 6v12c0 9-6 16-14 18-8-2-14-9-14-18V20l14-6z' fill='none' stroke='%2300F0FF' stroke-width='4'/%3E%3C/svg%3E">
 
 <!-- Google Fonts & Font Awesome Icons -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,13 +110,16 @@
     #cyber-slipgaji-app .sg-sidebar {
       display: flex !important;
     }
+
     #cyber-slipgaji-app .sg-desktop-only {
       display: inline-flex !important;
     }
+
     #cyber-slipgaji-app .sg-mobile-header,
     #cyber-slipgaji-app .sg-mobile-bottom-nav {
       display: none !important;
     }
+
     #cyber-slipgaji-app main.sg-admin-main {
       margin-left: 16rem !important;
       padding-bottom: 2rem !important;
@@ -126,15 +130,19 @@
     #cyber-slipgaji-app .sg-sidebar {
       display: none !important;
     }
+
     #cyber-slipgaji-app .sg-desktop-only {
       display: none !important;
     }
+
     #cyber-slipgaji-app .sg-mobile-header {
       display: flex !important;
     }
+
     #cyber-slipgaji-app .sg-mobile-bottom-nav {
       display: block !important;
     }
+
     #cyber-slipgaji-app main.sg-admin-main {
       margin-left: 0 !important;
       padding-bottom: 7rem !important;
@@ -1446,8 +1454,9 @@
             Terintegrasi Firebase Firestore</p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-          <button type="button" onclick="window.toggleAppTheme()" class="sg-theme-switch sg-desktop-only hidden md:inline-flex"
-            aria-label="Ganti tema Light atau Dark Neon" aria-pressed="true">
+          <button type="button" onclick="window.toggleAppTheme()"
+            class="sg-theme-switch sg-desktop-only hidden md:inline-flex" aria-label="Ganti tema Light atau Dark Neon"
+            aria-pressed="true">
             <span class="sg-theme-track" aria-hidden="true"><span class="sg-theme-knob"><i
                   class="fa-solid fa-moon"></i></span></span>
             <span class="sg-theme-label">Neon</span>
@@ -2269,530 +2278,529 @@
 <!-- SCRIPT LOGIC WIDGET BLOGGER + FIREBASE SDK (BLOGGER-SAFE CLASSIC SCRIPT)  -->
 <!-- ========================================================================= -->
 <script>
-(function () {
-  "use strict";
+  (function () {
+    "use strict";
 
-  // =========================================================================
-  // KONFIGURASI APLIKASI (SIAP PRODUKSI - TERHUBUNG KE FIREBASE ANDA)
-  // =========================================================================
-  const IS_PREVIEW = false; // Mode Produksi aktif (terhubung murni ke Cloud Firestore tanpa data dummy)
+    // =========================================================================
+    // KONFIGURASI APLIKASI (SIAP PRODUKSI - TERHUBUNG KE FIREBASE ANDA)
+    // =========================================================================
+    const IS_PREVIEW = false; // Mode Produksi aktif (terhubung murni ke Cloud Firestore tanpa data dummy)
 
-  // Mode Penyimpanan File PDF:
-  // "firestore" -> 100% GRATIS di Firebase Spark Plan (PDF disimpan terpecah/auto-chunk di koleksi payslip_files)
-  // "storage"   -> Menggunakan Firebase Cloud Storage (memerlukan paket Blaze & Storage aktif)
-  const PDF_STORAGE_MODE = "firestore";
+    // Mode Penyimpanan File PDF:
+    // "firestore" -> 100% GRATIS di Firebase Spark Plan (PDF disimpan terpecah/auto-chunk di koleksi payslip_files)
+    // "storage"   -> Menggunakan Firebase Cloud Storage (memerlukan paket Blaze & Storage aktif)
+    const PDF_STORAGE_MODE = "firestore";
 
-  // KONFIGURASI FIREBASE PROJECT ANDA (aplikasi-unduh-slip)
-  const firebaseConfig = {
-    apiKey: "AIzaSyAz6wOpqYazAbQuSsKpIUZmT7k7dYX6TFE",
-    authDomain: "aplikasi-unduh-slip.firebaseapp.com",
-    projectId: "aplikasi-unduh-slip",
-    storageBucket: "aplikasi-unduh-slip.firebasestorage.app",
-    messagingSenderId: "192784223692",
-    appId: "1:192784223692:web:d0a5b7fa91af4f06402169"
-  };
+    // KONFIGURASI FIREBASE PROJECT ANDA (aplikasi-unduh-slip)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAz6wOpqYazAbQuSsKpIUZmT7k7dYX6TFE",
+      authDomain: "aplikasi-unduh-slip.firebaseapp.com",
+      projectId: "aplikasi-unduh-slip",
+      storageBucket: "aplikasi-unduh-slip.firebasestorage.app",
+      messagingSenderId: "192784223692",
+      appId: "1:192784223692:web:d0a5b7fa91af4f06402169"
+    };
 
-  // =========================================================================
-  // LOADER DINAMIS FIREBASE SDK v10 (100% AMAN DI BLOGGER & TIDAK MEMBLOKIR UI)
-  // =========================================================================
-  let initializeApp, getApps, getApp;
-  let getAuth, signInWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged;
-  let getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, limit, writeBatch;
-  let getStorage, storageRef, uploadString, getBytes;
+    // =========================================================================
+    // LOADER DINAMIS FIREBASE SDK v10 (100% AMAN DI BLOGGER & TIDAK MEMBLOKIR UI)
+    // =========================================================================
+    let initializeApp, getApps, getApp;
+    let getAuth, signInWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged;
+    let getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch;
+    let getStorage, storageRef, uploadString, getBytes;
 
-  // Nama Koleksi Firestore (100% Konsisten dengan Struktur Tabel Sebelumnya)
-  const COLLECTIONS = {
-    ADMINS: "admin_users",
-    EMPLOYEES: "employees",
-    PIN_DIRECTORY: "pin_directory",
-    DEVICES: "devices",
-    DEVICE_REQUESTS: "device_requests",
-    PAYSLIPS: "payslips",
-    PAYSLIP_FILES: "payslip_files",
-    DOWNLOAD_LOGS: "download_logs",
-    AUDIT_LOGS: "audit_logs"
-  };
+    // Nama Koleksi Firestore (100% Konsisten dengan Struktur Tabel Sebelumnya)
+    const COLLECTIONS = {
+      ADMINS: "admin_users",
+      EMPLOYEES: "employees",
+      PIN_DIRECTORY: "pin_directory",
+      DEVICES: "devices",
+      DEVICE_REQUESTS: "device_requests",
+      PAYSLIPS: "payslips",
+      PAYSLIP_FILES: "payslip_files",
+      DOWNLOAD_LOGS: "download_logs",
+      AUDIT_LOGS: "audit_logs"
+    };
 
-  const CHUNK_SIZE_CHARS = 650000; // Aman di bawah batas 1 MiB per dokumen Firestore
+    const CHUNK_SIZE_CHARS = 650000; // Aman di bawah batas 1 MiB per dokumen Firestore
 
-  // Inisialisasi Firebase secara ketat HANYA saat Mode Produksi (IS_PREVIEW === false)
-  let fbApp = null;
-  let fbAuth = null;
-  let fbDb = null;
-  let fbStorage = null;
-  let fbInitPromise = null;
-  let fbAuthListenerAttached = false;
+    // Inisialisasi Firebase secara ketat HANYA saat Mode Produksi (IS_PREVIEW === false)
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbStorage = null;
+    let fbInitPromise = null;
+    let fbAuthListenerAttached = false;
 
-  const isFirebaseConfigPlaceholder = !IS_PREVIEW && (
-    !firebaseConfig ||
-    !firebaseConfig.apiKey ||
-    firebaseConfig.apiKey === "API_KEY_ANDA" ||
-    !firebaseConfig.projectId ||
-    firebaseConfig.projectId === "PROJECT_ID"
-  );
+    const isFirebaseConfigPlaceholder = !IS_PREVIEW && (
+      !firebaseConfig ||
+      !firebaseConfig.apiKey ||
+      firebaseConfig.apiKey === "API_KEY_ANDA" ||
+      !firebaseConfig.projectId ||
+      firebaseConfig.projectId === "PROJECT_ID"
+    );
 
-  async function ensureFirebaseReady() {
-    if (IS_PREVIEW) return false;
-    if (isFirebaseConfigPlaceholder) {
-      throw new Error("firebaseConfig masih berisi placeholder! Ganti dengan konfigurasi proyek Firebase Anda terlebih dahulu.");
+    async function ensureFirebaseReady() {
+      if (IS_PREVIEW) return false;
+      if (isFirebaseConfigPlaceholder) {
+        throw new Error("firebaseConfig masih berisi placeholder! Ganti dengan konfigurasi proyek Firebase Anda terlebih dahulu.");
+      }
+      if (fbDb && fbAuth) return true;
+      if (!fbInitPromise) {
+        fbInitPromise = (async () => {
+          const sdkBase = "https://www.gstatic.com/firebasejs/10.12.5/";
+          const loaders = [
+            import(sdkBase + "firebase-app.js"),
+            import(sdkBase + "firebase-auth.js"),
+            import(sdkBase + "firebase-firestore.js")
+          ];
+          if (PDF_STORAGE_MODE === "storage") {
+            loaders.push(import(sdkBase + "firebase-storage.js"));
+          }
+          const mods = await Promise.all(loaders);
+          const appMod = mods[0];
+          const authMod = mods[1];
+          const fsMod = mods[2];
+          const stMod = mods[3];
+
+          initializeApp = appMod.initializeApp;
+          getApps = appMod.getApps;
+          getApp = appMod.getApp;
+
+          getAuth = authMod.getAuth;
+          signInWithEmailAndPassword = authMod.signInWithEmailAndPassword;
+          signInAnonymously = authMod.signInAnonymously;
+          signOut = authMod.signOut;
+          onAuthStateChanged = authMod.onAuthStateChanged;
+
+          getFirestore = fsMod.getFirestore;
+          collection = fsMod.collection;
+          doc = fsMod.doc;
+          getDoc = fsMod.getDoc;
+          getDocs = fsMod.getDocs;
+          setDoc = fsMod.setDoc;
+          addDoc = fsMod.addDoc;
+          updateDoc = fsMod.updateDoc;
+          deleteDoc = fsMod.deleteDoc;
+          query = fsMod.query;
+          where = fsMod.where;
+          writeBatch = fsMod.writeBatch;
+
+          if (stMod) {
+            getStorage = stMod.getStorage;
+            storageRef = stMod.ref;
+            uploadString = stMod.uploadString;
+            getBytes = stMod.getBytes;
+          }
+
+          fbApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+          fbAuth = getAuth(fbApp);
+          fbDb = getFirestore(fbApp);
+          if (PDF_STORAGE_MODE === "storage" && getStorage) {
+            fbStorage = getStorage(fbApp);
+          }
+          return true;
+        })().catch((err) => {
+          fbInitPromise = null;
+          throw err;
+        });
+      }
+      return fbInitPromise;
     }
-    if (fbDb && fbAuth) return true;
-    if (!fbInitPromise) {
-      fbInitPromise = (async () => {
-        const sdkBase = "https://www.gstatic.com/firebasejs/10.12.5/";
-        const loaders = [
-          import(sdkBase + "firebase-app.js"),
-          import(sdkBase + "firebase-auth.js"),
-          import(sdkBase + "firebase-firestore.js")
-        ];
-        if (PDF_STORAGE_MODE === "storage") {
-          loaders.push(import(sdkBase + "firebase-storage.js"));
+
+    // =========================================================================
+    // IDENTITAS PERANGKAT (FINGERPRINT DEVICE BINDING - BUKAN DATA APLIKASI)
+    // =========================================================================
+    let localDeviceId = "DEV_LOCAL";
+    try {
+      localDeviceId = window.localStorage.getItem("SG_DEVICE_ID");
+      if (!localDeviceId) {
+        localDeviceId = "DEV_" + Math.random().toString(36).substring(2, 9).toUpperCase();
+        window.localStorage.setItem("SG_DEVICE_ID", localDeviceId);
+      }
+    } catch (err) {
+      localDeviceId = "DEV_SESSION_" + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    const localDeviceName = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+      ? "Smartphone (Mobile)"
+      : "Desktop Browser";
+
+    // =========================================================================
+    // STATE RUNTIME (IN-MEMORY)
+    // =========================================================================
+    let gasEnteredPin = "";
+    let currentAdminUser = null; // { uid, email, fullName, role }
+    let currentActiveEmployee = null;
+    let cachedGasEmployees = [];
+    let pendingBulkFilesQueue = [];
+    let toastTimer = null;
+
+    // =========================================================================
+    // DATA SIMULATOR PREVIEW (HANYA AKTIF KETIKA IS_PREVIEW === true)
+    // =========================================================================
+    const previewStore = IS_PREVIEW ? {
+      admins: [
+        {
+          email: "admin@payroll.com",
+          pass: "admin123456",
+          fullName: "Super Administrator",
+          role: "superadmin",
+          createdAt: "2026-10-01T08:00:00.000Z"
         }
-        const mods = await Promise.all(loaders);
-        const appMod = mods[0];
-        const authMod = mods[1];
-        const fsMod = mods[2];
-        const stMod = mods[3];
-
-        initializeApp = appMod.initializeApp;
-        getApps = appMod.getApps;
-        getApp = appMod.getApp;
-
-        getAuth = authMod.getAuth;
-        signInWithEmailAndPassword = authMod.signInWithEmailAndPassword;
-        signInAnonymously = authMod.signInAnonymously;
-        signOut = authMod.signOut;
-        onAuthStateChanged = authMod.onAuthStateChanged;
-
-        getFirestore = fsMod.getFirestore;
-        collection = fsMod.collection;
-        doc = fsMod.doc;
-        getDoc = fsMod.getDoc;
-        getDocs = fsMod.getDocs;
-        setDoc = fsMod.setDoc;
-        addDoc = fsMod.addDoc;
-        updateDoc = fsMod.updateDoc;
-        deleteDoc = fsMod.deleteDoc;
-        query = fsMod.query;
-        where = fsMod.where;
-        limit = fsMod.limit;
-        writeBatch = fsMod.writeBatch;
-
-        if (stMod) {
-          getStorage = stMod.getStorage;
-          storageRef = stMod.ref;
-          uploadString = stMod.uploadString;
-          getBytes = stMod.getBytes;
+      ],
+      employees: [
+        {
+          employeeId: "KRY001",
+          fullName: "Budi Santoso",
+          department: "IT Engineering",
+          position: "Senior Staff",
+          phone: "081234567890",
+          status: "active",
+          pin: "123456",
+          createdAt: "2026-09-01T08:00:00.000Z"
+        },
+        {
+          employeeId: "KRY002",
+          fullName: "Siti Rahma",
+          department: "Finance",
+          position: "Payroll Analyst",
+          phone: "081298765432",
+          status: "active",
+          pin: "654321",
+          createdAt: "2026-09-02T08:00:00.000Z"
         }
-
-        fbApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
-        fbAuth = getAuth(fbApp);
-        fbDb = getFirestore(fbApp);
-        if (PDF_STORAGE_MODE === "storage" && getStorage) {
-          fbStorage = getStorage(fbApp);
+      ],
+      devices: [
+        {
+          deviceId: localDeviceId,
+          employeeId: "KRY001",
+          deviceName: localDeviceName,
+          status: "active",
+          registeredAt: "2026-10-01T09:00:00.000Z",
+          lastActiveAt: "2026-10-15T10:30:00.000Z"
         }
-        return true;
-      })().catch((err) => {
-        fbInitPromise = null;
-        throw err;
+      ],
+      device_requests: [
+        {
+          requestId: "REQ_DEMO0001",
+          employeeId: "KRY002",
+          deviceId: "DEV_DEMO999",
+          deviceName: "Smartphone (Mobile)",
+          status: "pending",
+          requestedAt: "2026-10-20T08:45:00.000Z"
+        }
+      ],
+      payslips: [
+        {
+          payslipId: "SLIP_DEMO0001",
+          employeeId: "KRY001",
+          periodId: "2026-10",
+          fileName: "SLIP_KRY001_2026-10.pdf",
+          storageType: "AUTO_GENERATED",
+          status: "published",
+          uploadedBy: "admin@payroll.com",
+          uploadedAt: "2026-10-25T09:00:00.000Z"
+        }
+      ],
+      payslip_files: {},
+      download_logs: [
+        {
+          logId: "LOG_DEMO0001",
+          employeeId: "KRY001",
+          periodId: "2026-10",
+          deviceId: localDeviceId,
+          result: "success",
+          downloadedAt: "2026-10-25T10:15:00.000Z"
+        }
+      ],
+      audit_logs: [
+        {
+          timestamp: "2026-10-25T09:00:00.000Z",
+          actor: "admin@payroll.com",
+          action: "UPLOAD_PAYSLIP",
+          details: "Upload slip gaji demo untuk KRY001 periode 2026-10"
+        }
+      ]
+    } : null;
+
+    // =========================================================================
+    // UTILITAS KEAMANAN, HASHING & FORMATTER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function generateShortId(prefix) {
+      const bytes = new Uint8Array(4);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+      return prefix + "_" + hex;
+    }
+
+    async function hashPinSha256(pinStr) {
+      const normalized = String(pinStr || "").trim();
+      if (window.crypto && window.crypto.subtle) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode("SG_PIN_V1:" + normalized);
+        const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer), (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Fallback deterministik jika dibuka pada origin non-HTTPS saat uji lokal
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < normalized.length; i++) {
+        const ch = normalized.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return "PIN_" + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    function formatSafeDate(val, maxLen) {
+      if (!val) return "-";
+      const str = String(val).replace("T", " ").replace("Z", "");
+      const limit = maxLen || 19;
+      return str.length > limit ? str.substring(0, limit) : str;
+    }
+
+    function safePeriodStr(val) {
+      if (val instanceof Date) {
+        const yyyy = val.getFullYear();
+        const mm = String(val.getMonth() + 1).padStart(2, "0");
+        return yyyy + "-" + mm;
+      }
+      return String(val || "").trim();
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      const step = 0x8000;
+      for (let i = 0; i < bytes.length; i += step) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
+      }
+      return btoa(binary);
+    }
+
+    function showGasToast(msg, type) {
+      const t = document.getElementById("gas-toast");
+      if (!t) return;
+      if (toastTimer) clearTimeout(toastTimer);
+      const toastType = type || "info";
+      const styles = {
+        success: {
+          cls: "border-emerald-500 bg-[#0E1726]/95 text-emerald-200 shadow-[0_0_20px_rgba(0,255,157,0.35)]",
+          icon: "fa-circle-check text-emerald-400"
+        },
+        error: {
+          cls: "border-rose-500 bg-[#0E1726]/95 text-rose-200 shadow-[0_0_20px_rgba(255,0,85,0.35)]",
+          icon: "fa-circle-exclamation text-rose-400"
+        },
+        warning: {
+          cls: "border-amber-500 bg-[#0E1726]/95 text-amber-200 shadow-[0_0_20px_rgba(255,184,0,0.35)]",
+          icon: "fa-triangle-exclamation text-amber-400"
+        },
+        info: {
+          cls: "border-cyan-500 bg-[#0E1726]/95 text-cyan-200 shadow-[0_0_20px_rgba(0,240,255,0.35)]",
+          icon: "fa-circle-info text-cyan-400"
+        }
+      };
+      const cfg = styles[toastType] || styles.info;
+      t.className = "fixed top-5 right-5 z-50 p-4 rounded-2xl border font-mono text-xs backdrop-blur-xl transition-all duration-300 max-w-sm w-[calc(100%-2.5rem)] flex items-start gap-2.5 " + cfg.cls;
+      t.innerHTML = '<i class="fa-solid ' + cfg.icon + ' mt-0.5 shrink-0" aria-hidden="true"></i><span>' + escapeHtml(msg) + "</span>";
+      t.style.opacity = "1";
+      t.style.transform = "translateY(0)";
+
+      toastTimer = setTimeout(() => {
+        t.style.opacity = "0";
+        t.style.transform = "translateY(-16px)";
+      }, 4200);
+    }
+
+    function updateGasPinDots() {
+      const dots = document.querySelectorAll(".gas-pin-dot");
+      dots.forEach((dot, idx) => {
+        if (idx < gasEnteredPin.length) {
+          dot.innerText = "\u25CF"; // Unicode aman untuk parser Blogger
+          dot.className = "gas-pin-dot w-11 h-14 rounded-xl border border-cyan-400 bg-cyan-950/45 flex items-center justify-center text-xl font-mono font-bold text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.35)] transition-all";
+        } else {
+          dot.innerText = "";
+          dot.className = "gas-pin-dot w-11 h-14 rounded-xl border border-slate-700 bg-[#090D16] flex items-center justify-center text-xl font-mono font-bold text-cyan-400 transition-all";
+        }
       });
     }
-    return fbInitPromise;
-  }
 
-  // =========================================================================
-  // IDENTITAS PERANGKAT (FINGERPRINT DEVICE BINDING - BUKAN DATA APLIKASI)
-  // =========================================================================
-  let localDeviceId = "DEV_LOCAL";
-  try {
-    localDeviceId = window.localStorage.getItem("SG_DEVICE_ID");
-    if (!localDeviceId) {
-      localDeviceId = "DEV_" + Math.random().toString(36).substring(2, 9).toUpperCase();
-      window.localStorage.setItem("SG_DEVICE_ID", localDeviceId);
-    }
-  } catch (err) {
-    localDeviceId = "DEV_SESSION_" + Math.floor(1000 + Math.random() * 9000);
-  }
-
-  const localDeviceName = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
-    ? "Smartphone (Mobile)"
-    : "Desktop Browser";
-
-  // =========================================================================
-  // STATE RUNTIME (IN-MEMORY)
-  // =========================================================================
-  let gasEnteredPin = "";
-  let currentAdminUser = null; // { uid, email, fullName, role }
-  let currentActiveEmployee = null;
-  let cachedGasEmployees = [];
-  let pendingBulkFilesQueue = [];
-  let toastTimer = null;
-
-  // =========================================================================
-  // DATA SIMULATOR PREVIEW (HANYA AKTIF KETIKA IS_PREVIEW === true)
-  // =========================================================================
-  const previewStore = IS_PREVIEW ? {
-    admins: [
-      {
-        email: "admin@payroll.com",
-        pass: "admin123456",
-        fullName: "Super Administrator",
-        role: "superadmin",
-        createdAt: "2026-10-01T08:00:00.000Z"
-      }
-    ],
-    employees: [
-      {
-        employeeId: "KRY001",
-        fullName: "Budi Santoso",
-        department: "IT Engineering",
-        position: "Senior Staff",
-        phone: "081234567890",
-        status: "active",
-        pin: "123456",
-        createdAt: "2026-09-01T08:00:00.000Z"
-      },
-      {
-        employeeId: "KRY002",
-        fullName: "Siti Rahma",
-        department: "Finance",
-        position: "Payroll Analyst",
-        phone: "081298765432",
-        status: "active",
-        pin: "654321",
-        createdAt: "2026-09-02T08:00:00.000Z"
-      }
-    ],
-    devices: [
-      {
-        deviceId: localDeviceId,
-        employeeId: "KRY001",
-        deviceName: localDeviceName,
-        status: "active",
-        registeredAt: "2026-10-01T09:00:00.000Z",
-        lastActiveAt: "2026-10-15T10:30:00.000Z"
-      }
-    ],
-    device_requests: [
-      {
-        requestId: "REQ_DEMO0001",
-        employeeId: "KRY002",
-        deviceId: "DEV_DEMO999",
-        deviceName: "Smartphone (Mobile)",
-        status: "pending",
-        requestedAt: "2026-10-20T08:45:00.000Z"
-      }
-    ],
-    payslips: [
-      {
-        payslipId: "SLIP_DEMO0001",
-        employeeId: "KRY001",
-        periodId: "2026-10",
-        fileName: "SLIP_KRY001_2026-10.pdf",
-        storageType: "AUTO_GENERATED",
-        status: "published",
-        uploadedBy: "admin@payroll.com",
-        uploadedAt: "2026-10-25T09:00:00.000Z"
-      }
-    ],
-    payslip_files: {},
-    download_logs: [
-      {
-        logId: "LOG_DEMO0001",
-        employeeId: "KRY001",
-        periodId: "2026-10",
-        deviceId: localDeviceId,
-        result: "success",
-        downloadedAt: "2026-10-25T10:15:00.000Z"
-      }
-    ],
-    audit_logs: [
-      {
-        timestamp: "2026-10-25T09:00:00.000Z",
-        actor: "admin@payroll.com",
-        action: "UPLOAD_PAYSLIP",
-        details: "Upload slip gaji demo untuk KRY001 periode 2026-10"
-      }
-    ]
-  } : null;
-
-  // =========================================================================
-  // UTILITAS KEAMANAN, HASHING & FORMATTER
-  // =========================================================================
-  function escapeHtml(str) {
-    return String(str == null ? "" : str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
-  }
-
-  function generateShortId(prefix) {
-    const bytes = new Uint8Array(4);
-    if (window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(bytes);
-    } else {
-      for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
-    }
-    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-    return prefix + "_" + hex;
-  }
-
-  async function hashPinSha256(pinStr) {
-    const normalized = String(pinStr || "").trim();
-    if (window.crypto && window.crypto.subtle) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode("SG_PIN_V1:" + normalized);
-      const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer), (b) => b.toString(16).padStart(2, "0")).join("");
-    }
-    // Fallback deterministik jika dibuka pada origin non-HTTPS saat uji lokal
-    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (let i = 0; i < normalized.length; i++) {
-      const ch = normalized.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return "PIN_" + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
-  }
-
-  function formatSafeDate(val, maxLen) {
-    if (!val) return "-";
-    const str = String(val).replace("T", " ").replace("Z", "");
-    const limit = maxLen || 19;
-    return str.length > limit ? str.substring(0, limit) : str;
-  }
-
-  function safePeriodStr(val) {
-    if (val instanceof Date) {
-      const yyyy = val.getFullYear();
-      const mm = String(val.getMonth() + 1).padStart(2, "0");
-      return yyyy + "-" + mm;
-    }
-    return String(val || "").trim();
-  }
-
-  function arrayBufferToBase64(buffer) {
-    const bytes = new Uint8Array(buffer);
-    let binary = "";
-    const step = 0x8000;
-    for (let i = 0; i < bytes.length; i += step) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + step));
-    }
-    return btoa(binary);
-  }
-
-  function showGasToast(msg, type) {
-    const t = document.getElementById("gas-toast");
-    if (!t) return;
-    if (toastTimer) clearTimeout(toastTimer);
-    const toastType = type || "info";
-    const styles = {
-      success: {
-        cls: "border-emerald-500 bg-[#0E1726]/95 text-emerald-200 shadow-[0_0_20px_rgba(0,255,157,0.35)]",
-        icon: "fa-circle-check text-emerald-400"
-      },
-      error: {
-        cls: "border-rose-500 bg-[#0E1726]/95 text-rose-200 shadow-[0_0_20px_rgba(255,0,85,0.35)]",
-        icon: "fa-circle-exclamation text-rose-400"
-      },
-      warning: {
-        cls: "border-amber-500 bg-[#0E1726]/95 text-amber-200 shadow-[0_0_20px_rgba(255,184,0,0.35)]",
-        icon: "fa-triangle-exclamation text-amber-400"
-      },
-      info: {
-        cls: "border-cyan-500 bg-[#0E1726]/95 text-cyan-200 shadow-[0_0_20px_rgba(0,240,255,0.35)]",
-        icon: "fa-circle-info text-cyan-400"
-      }
-    };
-    const cfg = styles[toastType] || styles.info;
-    t.className = "fixed top-5 right-5 z-50 p-4 rounded-2xl border font-mono text-xs backdrop-blur-xl transition-all duration-300 max-w-sm w-[calc(100%-2.5rem)] flex items-start gap-2.5 " + cfg.cls;
-    t.innerHTML = '<i class="fa-solid ' + cfg.icon + ' mt-0.5 shrink-0" aria-hidden="true"></i><span>' + escapeHtml(msg) + "</span>";
-    t.style.opacity = "1";
-    t.style.transform = "translateY(0)";
-
-    toastTimer = setTimeout(() => {
-      t.style.opacity = "0";
-      t.style.transform = "translateY(-16px)";
-    }, 4200);
-  }
-
-  function updateGasPinDots() {
-    const dots = document.querySelectorAll(".gas-pin-dot");
-    dots.forEach((dot, idx) => {
-      if (idx < gasEnteredPin.length) {
-        dot.innerText = "\u25CF"; // Unicode aman untuk parser Blogger
-        dot.className = "gas-pin-dot w-11 h-14 rounded-xl border border-cyan-400 bg-cyan-950/45 flex items-center justify-center text-xl font-mono font-bold text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.35)] transition-all";
-      } else {
-        dot.innerText = "";
-        dot.className = "gas-pin-dot w-11 h-14 rounded-xl border border-slate-700 bg-[#090D16] flex items-center justify-center text-xl font-mono font-bold text-cyan-400 transition-all";
-      }
-    });
-  }
-
-  // Pastikan sesi Firebase Auth tersedia (Anonymous untuk Portal Karyawan)
-  async function ensureEmployeeAuthSession() {
-    if (IS_PREVIEW) return;
-    await ensureFirebaseReady();
-    if (!fbAuth.currentUser) {
-      try {
-        await signInAnonymously(fbAuth);
-      } catch (err) {
-        if (err && err.code === "auth/admin-restricted-operation") {
-          throw new Error("Aktifkan Sign-in Provider 'Anonymous' di Firebase Authentication agar portal karyawan dapat terhubung.");
-        }
-        throw err;
-      }
-    }
-  }
-
-  // Verifikasi / auto-sinkron profil akun Firebase Auth Email/Password ke koleksi admin_users
-  async function verifyAdminProfile(user) {
-    if (!user || !user.email || user.isAnonymous) return null;
-    const emailLower = user.email.trim().toLowerCase();
-
-    // 1. Cek berdasarkan UID terlebih dahulu
-    const uidRef = doc(fbDb, COLLECTIONS.ADMINS, user.uid);
-    const byUidSnap = await getDoc(uidRef);
-    if (byUidSnap.exists()) {
-      const d = byUidSnap.data();
-      return {
-        uid: user.uid,
-        email: d.email || emailLower,
-        fullName: d.fullName || "Administrator",
-        role: d.role || "superadmin"
-      };
-    }
-
-    // 2. Cek berdasarkan Email jika sebelumnya dibuat manual di Firestore Console
-    const byEmailSnap = await getDoc(doc(fbDb, COLLECTIONS.ADMINS, emailLower));
-    if (byEmailSnap.exists()) {
-      const d = byEmailSnap.data();
-      return {
-        uid: user.uid,
-        email: d.email || emailLower,
-        fullName: d.fullName || "Administrator",
-        role: d.role || "superadmin"
-      };
-    }
-
-    // 3. Auto-registrasi profil admin terverifikasi Firebase Auth Email/Password ke admin_users/{uid}
-    const newProfile = {
-      uid: user.uid,
-      email: emailLower,
-      fullName: user.displayName || "Super Administrator",
-      role: "superadmin",
-      createdAt: new Date().toISOString()
-    };
-    await setDoc(uidRef, newProfile);
-    return newProfile;
-  }
-
-  async function writeAuditLog(actor, action, details) {
-    const entry = {
-      timestamp: new Date().toISOString(),
-      actor: actor || "SYSTEM",
-      action: action,
-      details: details
-    };
-    if (IS_PREVIEW) {
-      previewStore.audit_logs.push(entry);
-      return;
-    }
-    try {
-      await addDoc(collection(fbDb, COLLECTIONS.AUDIT_LOGS), entry);
-    } catch (e) {
-      console.warn("Gagal mencatat audit log:", e.message);
-    }
-  }
-
-  // =========================================================================
-  // LAPISAN DATA FIREBASE (MENGGANTIKAN 100% AKSI GOOGLE APPS SCRIPT)
-  // =========================================================================
-
-  // 1. AUTENTIKASI ADMIN (FIREBASE AUTHENTICATION)
-  async function dbAdminLogin(email, password) {
-    const cleanEmail = String(email || "").trim().toLowerCase();
-    const cleanPass = String(password || "");
-
-    if (IS_PREVIEW) {
-      const match = previewStore.admins.find((a) => a.email === cleanEmail && a.pass === cleanPass);
-      if (!match) {
-        return { success: false, code: "INVALID_CREDENTIALS", message: "Email atau kata sandi admin salah!" };
-      }
-      await writeAuditLog(cleanEmail, "ADMIN_LOGIN", "Login berhasil ke panel admin (Mode Preview)");
-      return {
-        success: true,
-        message: "Login Berhasil",
-        data: { uid: "PREVIEW_ADMIN", email: match.email, fullName: match.fullName, role: match.role }
-      };
-    }
-
-    try {
+    // Pastikan sesi Firebase Auth tersedia (Anonymous untuk Portal Karyawan)
+    async function ensureEmployeeAuthSession() {
+      if (IS_PREVIEW) return;
       await ensureFirebaseReady();
-    } catch (initErr) {
-      return {
-        success: false,
-        code: "FIREBASE_INIT_ERROR",
-        message: (initErr && initErr.message) ? initErr.message : "Gagal memuat Firebase SDK. Periksa koneksi internet Anda."
-      };
-    }
-
-    let authCred = null;
-    try {
-      authCred = await signInWithEmailAndPassword(fbAuth, cleanEmail, cleanPass);
-    } catch (err) {
-      const errCode = (err && err.code) ? err.code : "AUTH_ERROR";
-      let msg = "Gagal login (" + errCode + "): " + (err && err.message ? err.message : "Email atau kata sandi admin salah!");
-      if (errCode === "auth/invalid-credential" || errCode === "auth/wrong-password" || errCode === "auth/user-not-found" || errCode === "auth/invalid-email") {
-        msg = "Email atau kata sandi admin salah! Pastikan akun Admin sudah ditambahkan di Firebase Console -> Authentication -> Users.";
-      } else if (errCode === "auth/operation-not-allowed") {
-        msg = "Login Email/Password belum diaktifkan di Firebase Console -> Authentication -> Sign-in method.";
-      } else if (errCode === "auth/unauthorized-domain") {
-        msg = "Domain situs ini (" + window.location.hostname + ") belum ditambahkan di Firebase Console -> Authentication -> Settings -> Authorized domains.";
-      } else if (errCode === "auth/too-many-requests") {
-        msg = "Terlalu banyak percobaan login. Tunggu beberapa menit lalu coba lagi.";
-      } else if (errCode === "auth/network-request-failed") {
-        msg = "Koneksi internet bermasalah saat menghubungi Firebase.";
-      } else if (errCode === "auth/invalid-api-key" || errCode === "auth/configuration-not-found" || errCode === "auth/api-key-not-valid.-please-pass-a-valid-api-key.") {
-        msg = "Konfigurasi firebaseConfig tidak valid. Periksa kembali apiKey, authDomain, dan projectId dari Firebase Console.";
+      if (!fbAuth.currentUser) {
+        try {
+          await signInAnonymously(fbAuth);
+        } catch (err) {
+          if (err && err.code === "auth/admin-restricted-operation") {
+            throw new Error("Aktifkan Sign-in Provider 'Anonymous' di Firebase Authentication agar portal karyawan dapat terhubung.");
+          }
+          throw err;
+        }
       }
-      return { success: false, code: errCode, message: msg };
     }
 
-    let adminLoginProfile = null;
-    try {
-      adminLoginProfile = await verifyAdminProfile(authCred.user);
-    } catch (fsErr) {
-      await signOut(fbAuth);
-      const fsCode = (fsErr && fsErr.code) ? fsErr.code : "firestore-error";
-      let fsMsg = "Autentikasi berhasil, tetapi gagal mengakses Firestore (" + fsCode + "): " + (fsErr && fsErr.message ? fsErr.message : "");
-      if (fsCode === "permission-denied") {
-        fsMsg = "Akses Firestore ditolak (permission-denied). Publish ulang file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules.";
-      } else if (fsCode === "not-found" || fsCode === "unavailable" || fsCode === "failed-precondition") {
-        fsMsg = "Cloud Firestore belum aktif/tidak terjangkau (" + fsCode + "). Pastikan Firestore Database sudah dibuat di Firebase Console.";
+    // Verifikasi / auto-sinkron profil akun Firebase Auth Email/Password ke koleksi admin_users
+    async function verifyAdminProfile(user) {
+      if (!user || !user.email || user.isAnonymous) return null;
+      const emailLower = user.email.trim().toLowerCase();
+
+      // 1. Cek berdasarkan UID terlebih dahulu
+      const uidRef = doc(fbDb, COLLECTIONS.ADMINS, user.uid);
+      const byUidSnap = await getDoc(uidRef);
+      if (byUidSnap.exists()) {
+        const d = byUidSnap.data();
+        return {
+          uid: user.uid,
+          email: d.email || emailLower,
+          fullName: d.fullName || "Administrator",
+          role: d.role || "superadmin"
+        };
       }
-      return { success: false, code: fsCode, message: fsMsg };
-    }
 
-    if (!adminLoginProfile) {
-      await signOut(fbAuth);
-      return {
-        success: false,
-        code: "NOT_ADMIN",
-        message: "Akun berhasil autentikasi, namun tidak memiliki profil admin yang valid."
+      // 2. Cek berdasarkan Email jika sebelumnya dibuat manual di Firestore Console
+      const byEmailSnap = await getDoc(doc(fbDb, COLLECTIONS.ADMINS, emailLower));
+      if (byEmailSnap.exists()) {
+        const d = byEmailSnap.data();
+        return {
+          uid: user.uid,
+          email: d.email || emailLower,
+          fullName: d.fullName || "Administrator",
+          role: d.role || "superadmin"
+        };
+      }
+
+      // 3. Auto-registrasi profil admin terverifikasi Firebase Auth Email/Password ke admin_users/{uid}
+      const newProfile = {
+        uid: user.uid,
+        email: emailLower,
+        fullName: user.displayName || "Super Administrator",
+        role: "superadmin",
+        createdAt: new Date().toISOString()
       };
+      await setDoc(uidRef, newProfile);
+      return newProfile;
     }
 
-    await writeAuditLog(adminLoginProfile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
-    return { success: true, message: "Login Berhasil", data: adminLoginProfile };
-  }
+    async function writeAuditLog(actor, action, details) {
+      const entry = {
+        timestamp: new Date().toISOString(),
+        actor: actor || "SYSTEM",
+        action: action,
+        details: details
+      };
+      if (IS_PREVIEW) {
+        previewStore.audit_logs.push(entry);
+        return;
+      }
+      try {
+        await addDoc(collection(fbDb, COLLECTIONS.AUDIT_LOGS), entry);
+      } catch (e) {
+        console.warn("Gagal mencatat audit log:", e.message);
+      }
+    }
 
-  // 2. PORTAL KARYAWAN: VALIDASI PIN, DEVICE BINDING & AMBIL DASHBOARD
-  async function dbEmployeeDashboardData({ pin, employeeId, deviceId, deviceName }) {
+    // =========================================================================
+    // LAPISAN DATA FIREBASE (MENGGANTIKAN 100% AKSI GOOGLE APPS SCRIPT)
+    // =========================================================================
+
+    // 1. AUTENTIKASI ADMIN (FIREBASE AUTHENTICATION)
+    async function dbAdminLogin(email, password) {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const cleanPass = String(password || "");
+
+      if (IS_PREVIEW) {
+        const match = previewStore.admins.find((a) => a.email === cleanEmail && a.pass === cleanPass);
+        if (!match) {
+          return { success: false, code: "INVALID_CREDENTIALS", message: "Email atau kata sandi admin salah!" };
+        }
+        await writeAuditLog(cleanEmail, "ADMIN_LOGIN", "Login berhasil ke panel admin (Mode Preview)");
+        return {
+          success: true,
+          message: "Login Berhasil",
+          data: { uid: "PREVIEW_ADMIN", email: match.email, fullName: match.fullName, role: match.role }
+        };
+      }
+
+      try {
+        await ensureFirebaseReady();
+      } catch (initErr) {
+        return {
+          success: false,
+          code: "FIREBASE_INIT_ERROR",
+          message: (initErr && initErr.message) ? initErr.message : "Gagal memuat Firebase SDK. Periksa koneksi internet Anda."
+        };
+      }
+
+      let authCred = null;
+      try {
+        authCred = await signInWithEmailAndPassword(fbAuth, cleanEmail, cleanPass);
+      } catch (err) {
+        const errCode = (err && err.code) ? err.code : "AUTH_ERROR";
+        let msg = "Gagal login (" + errCode + "): " + (err && err.message ? err.message : "Email atau kata sandi admin salah!");
+        if (errCode === "auth/invalid-credential" || errCode === "auth/wrong-password" || errCode === "auth/user-not-found" || errCode === "auth/invalid-email") {
+          msg = "Email atau kata sandi admin salah! Pastikan akun Admin sudah ditambahkan di Firebase Console -> Authentication -> Users.";
+        } else if (errCode === "auth/operation-not-allowed") {
+          msg = "Login Email/Password belum diaktifkan di Firebase Console -> Authentication -> Sign-in method.";
+        } else if (errCode === "auth/unauthorized-domain") {
+          msg = "Domain situs ini (" + window.location.hostname + ") belum ditambahkan di Firebase Console -> Authentication -> Settings -> Authorized domains.";
+        } else if (errCode === "auth/too-many-requests") {
+          msg = "Terlalu banyak percobaan login. Tunggu beberapa menit lalu coba lagi.";
+        } else if (errCode === "auth/network-request-failed") {
+          msg = "Koneksi internet bermasalah saat menghubungi Firebase.";
+        } else if (errCode === "auth/invalid-api-key" || errCode === "auth/configuration-not-found" || errCode === "auth/api-key-not-valid.-please-pass-a-valid-api-key.") {
+          msg = "Konfigurasi firebaseConfig tidak valid. Periksa kembali apiKey, authDomain, dan projectId dari Firebase Console.";
+        }
+        return { success: false, code: errCode, message: msg };
+      }
+
+      let adminLoginProfile = null;
+      try {
+        adminLoginProfile = await verifyAdminProfile(authCred.user);
+      } catch (fsErr) {
+        await signOut(fbAuth);
+        const fsCode = (fsErr && fsErr.code) ? fsErr.code : "firestore-error";
+        let fsMsg = "Autentikasi berhasil, tetapi gagal mengakses Firestore (" + fsCode + "): " + (fsErr && fsErr.message ? fsErr.message : "");
+        if (fsCode === "permission-denied") {
+          fsMsg = "Akses Firestore ditolak (permission-denied). Publish ulang file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules.";
+        } else if (fsCode === "not-found" || fsCode === "unavailable" || fsCode === "failed-precondition") {
+          fsMsg = "Cloud Firestore belum aktif/tidak terjangkau (" + fsCode + "). Pastikan Firestore Database sudah dibuat di Firebase Console.";
+        }
+        return { success: false, code: fsCode, message: fsMsg };
+      }
+
+      if (!adminLoginProfile) {
+        await signOut(fbAuth);
+        return {
+          success: false,
+          code: "NOT_ADMIN",
+          message: "Akun berhasil autentikasi, namun tidak memiliki profil admin yang valid."
+        };
+      }
+
+      await writeAuditLog(adminLoginProfile.email, "ADMIN_LOGIN", "Login berhasil ke panel admin");
+      return { success: true, message: "Login Berhasil", data: adminLoginProfile };
+    }
+
+    // 2. PORTAL KARYAWAN: VALIDASI PIN, DEVICE BINDING & AMBIL DASHBOARD
+    async function dbEmployeeDashboardData({ pin, employeeId, deviceId, deviceName }) {
       const pinInput = pin ? String(pin).trim() : null;
       const targetEmpId = employeeId ? String(employeeId).trim().toUpperCase() : null;
       const cleanDeviceId = String(deviceId || "").trim();
@@ -2807,63 +2815,36 @@
           return { success: false, code: "INVALID_PIN", message: "PIN 6-digit salah atau tidak ditemukan." };
         }
         if (emp.status !== "active") {
+          return { success: false, code: "ACCOUNT_INACTIVE", message: "Akun karyawan dinonaktifkan." };
+        }
+
+        const activeDev = previewStore.devices.find(
+          (d) => d.employeeId === emp.employeeId && d.deviceId === cleanDeviceId && d.status === "active"
+        );
+
+        if (!activeDev) {
+          const existsPending = previewStore.device_requests.some(
+            (r) => r.employeeId === emp.employeeId && r.deviceId === cleanDeviceId && r.status === "pending"
+          );
+          if (!existsPending) {
+            previewStore.device_requests.push({
+              requestId: generateShortId("REQ"),
+              employeeId: emp.employeeId,
+              deviceId: cleanDeviceId,
+              deviceName: cleanDeviceName,
+              status: "pending",
+              requestedAt: new Date().toISOString()
+            });
+            await writeAuditLog("SYSTEM", "DEVICE_PENDING", `Permintaan perangkat baru ${cleanDeviceName} oleh ${emp.fullName}`);
+          }
           return {
             success: false,
-            code: "ACCOUNT_INACTIVE",
-            message: "Akun/PIN Anda terblokir atau dinonaktifkan. Silakan hubungi Admin untuk aktivasi atau reset PIN!"
+            code: "DEVICE_PENDING",
+            message: "Perangkat belum disetujui. Permintaan telah dikirim ke Admin untuk verifikasi!"
           };
         }
 
-        const existingDev = previewStore.devices.find(
-          (d) => d.employeeId === emp.employeeId && d.deviceId === cleanDeviceId
-        );
-        let activeDev = existingDev && existingDev.status === "active" ? existingDev : null;
-
-        if (!activeDev) {
-          const empDevices = previewStore.devices.filter((d) => d.employeeId === emp.employeeId);
-          if (empDevices.length === 0) {
-            // Login pertama kali dengan PIN valid: auto-bind perangkat tanpa perlu persetujuan Admin
-            const now = new Date().toISOString();
-            activeDev = {
-              deviceId: cleanDeviceId,
-              employeeId: emp.employeeId,
-              deviceName: cleanDeviceName,
-              status: "active",
-              registeredAt: now,
-              lastActiveAt: now
-            };
-            previewStore.devices.push(activeDev);
-            await writeAuditLog("SYSTEM", "DEVICE_AUTO_BIND", `Registrasi otomatis perangkat pertama ${cleanDeviceName} oleh ${emp.fullName}`);
-          } else {
-            const isRevokedThisDevice = Boolean(existingDev && existingDev.status === "revoked");
-            const existsPending = previewStore.device_requests.some(
-              (r) => r.employeeId === emp.employeeId && r.deviceId === cleanDeviceId && r.status === "pending"
-            );
-            if (!existsPending) {
-              previewStore.device_requests.push({
-                requestId: generateShortId("REQ"),
-                employeeId: emp.employeeId,
-                deviceId: cleanDeviceId,
-                deviceName: cleanDeviceName,
-                status: "pending",
-                requestedAt: new Date().toISOString()
-              });
-              const reasonText = isRevokedThisDevice
-                ? `Permintaan aktivasi ulang perangkat dicabut (${cleanDeviceName}) oleh ${emp.fullName}`
-                : `Permintaan ganti HP (${cleanDeviceName}) oleh ${emp.fullName}`;
-              await writeAuditLog("SYSTEM", "DEVICE_PENDING", reasonText);
-            }
-            return {
-              success: false,
-              code: "DEVICE_PENDING",
-              message: isRevokedThisDevice
-                ? "Perangkat ini dicabut/diblokir Admin. Permintaan aktivasi ulang telah dikirim ke Admin untuk persetujuan/reset!"
-                : "Terdeteksi pergantian HP / perangkat baru. Permintaan verifikasi telah dikirim ke Admin untuk persetujuan!"
-            };
-          }
-        } else {
-          activeDev.lastActiveAt = new Date().toISOString();
-        }
+        activeDev.lastActiveAt = new Date().toISOString();
 
         const payslips = previewStore.payslips
           .filter((s) => s.employeeId === emp.employeeId && s.status === "published")
@@ -2917,97 +2898,48 @@
         return { success: false, code: "INVALID_PIN", message: "PIN 6-digit salah atau tidak ditemukan." };
       }
       if (employee.status !== "active") {
-        return {
-          success: false,
-          code: "ACCOUNT_INACTIVE",
-          message: "Akun/PIN Anda terblokir atau dinonaktifkan. Silakan hubungi Admin untuk aktivasi atau reset PIN!"
-        };
+        return { success: false, code: "ACCOUNT_INACTIVE", message: "Akun karyawan dinonaktifkan." };
       }
 
-      // Validasi Device Binding (1 Perangkat Aktif per Karyawan):
-      // - Login pertama kali (belum ada perangkat terdaftar): auto-bind langsung masuk tanpa persetujuan Admin
-      // - Login ulang di HP yang sama (status active): langsung masuk
-      // - Ganti HP atau perangkat pernah dicabut/diblokir: butuh persetujuan / reset Admin
+      // Validasi Device Binding (1 Perangkat Aktif per Karyawan)
       const devDocId = `${employee.employeeId}_${cleanDeviceId}`;
       const devRef = doc(fbDb, COLLECTIONS.DEVICES, devDocId);
       const devSnap = await getDoc(devRef);
       const isDeviceActive = devSnap.exists() && devSnap.data().status === "active";
-      let didAutoBind = false;
 
       if (!isDeviceActive) {
-        const isRevokedThisDevice = devSnap.exists() && devSnap.data().status === "revoked";
-        let hasAnyDeviceRecord = devSnap.exists();
+        const reqDocId = `REQ_${employee.employeeId}_${cleanDeviceId}`;
+        const existingReqRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, reqDocId);
+        const existingReqSnap = await getDoc(existingReqRef);
+        const alreadyPending = existingReqSnap.exists() && existingReqSnap.data().status === "pending";
 
-        if (!hasAnyDeviceRecord) {
-          const empDevicesSnap = await getDocs(
-            query(
-              collection(fbDb, COLLECTIONS.DEVICES),
-              where("employeeId", "==", employee.employeeId),
-              limit(1)
-            )
-          );
-          hasAnyDeviceRecord = !empDevicesSnap.empty;
-        }
-
-        if (!hasAnyDeviceRecord) {
-          // Login pertama kali dengan PIN valid: ikat perangkat otomatis & langsung masuk
-          const now = new Date().toISOString();
-          await setDoc(devRef, {
-            deviceId: cleanDeviceId,
+        if (!alreadyPending) {
+          const requestId = generateShortId("REQ");
+          // Buat dokumen request baru dengan ID deterministik untuk mencegah duplikat request pending
+          await setDoc(existingReqRef, {
+            requestId: reqDocId,
+            displayId: requestId,
             employeeId: employee.employeeId,
+            deviceId: cleanDeviceId,
             deviceName: cleanDeviceName,
-            status: "active",
-            registeredAt: now,
-            lastActiveAt: now
+            status: "pending",
+            requestedAt: new Date().toISOString()
           });
-          await writeAuditLog(
-            "SYSTEM",
-            "DEVICE_AUTO_BIND",
-            `Registrasi otomatis perangkat pertama ${cleanDeviceName} oleh ${employee.fullName}`
-          );
-          didAutoBind = true;
-        } else {
-          // Karyawan ganti HP atau perangkat dicabut/diblokir Admin -> kirim request persetujuan Admin
-          const reqDocId = `REQ_${employee.employeeId}_${cleanDeviceId}`;
-          const existingReqRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, reqDocId);
-          const existingReqSnap = await getDoc(existingReqRef);
-          const alreadyPending = existingReqSnap.exists() && existingReqSnap.data().status === "pending";
-
-          if (!alreadyPending) {
-            const requestId = generateShortId("REQ");
-            // Buat dokumen request baru dengan ID deterministik untuk mencegah duplikat request pending
-            await setDoc(existingReqRef, {
-              requestId: reqDocId,
-              displayId: requestId,
-              employeeId: employee.employeeId,
-              deviceId: cleanDeviceId,
-              deviceName: cleanDeviceName,
-              status: "pending",
-              requestedAt: new Date().toISOString()
-            });
-            const reasonText = isRevokedThisDevice
-              ? `Permintaan aktivasi ulang perangkat dicabut (${cleanDeviceName}) oleh ${employee.fullName}`
-              : `Permintaan ganti HP (${cleanDeviceName}) oleh ${employee.fullName}`;
-            await writeAuditLog("SYSTEM", "DEVICE_PENDING", reasonText);
-          }
-
-          return {
-            success: false,
-            code: "DEVICE_PENDING",
-            message: isRevokedThisDevice
-              ? "Perangkat ini dicabut/diblokir Admin. Permintaan aktivasi ulang telah dikirim ke Admin untuk persetujuan/reset!"
-              : "Terdeteksi pergantian HP / perangkat baru. Permintaan verifikasi telah dikirim ke Admin untuk persetujuan!"
-          };
+          await writeAuditLog("SYSTEM", "DEVICE_PENDING", `Permintaan perangkat baru ${cleanDeviceName} oleh ${employee.fullName}`);
         }
+
+        return {
+          success: false,
+          code: "DEVICE_PENDING",
+          message: "Perangkat belum disetujui. Permintaan telah dikirim ke Admin untuk verifikasi!"
+        };
       }
 
-      // Perbarui lastActiveAt perangkat terverifikasi (lewati jika baru saja auto-bind)
-      if (!didAutoBind) {
-        try {
-          await updateDoc(devRef, { lastActiveAt: new Date().toISOString() });
-        } catch (e) {
-          console.warn("Tidak dapat memperbarui lastActiveAt:", e.message);
-        }
+      // Perbarui lastActiveAt perangkat terverifikasi
+      try {
+        await updateDoc(devRef, { lastActiveAt: new Date().toISOString() });
+      } catch (e) {
+        console.warn("Tidak dapat memperbarui lastActiveAt:", e.message);
       }
 
       // Ambil Daftar Slip Gaji Published Milik Karyawan Ini
@@ -5744,450 +5676,450 @@
       return imported;
     }
 
-      window.executeMigrateExcel = async function () {
-        if (pendingMigrateSheets.length === 0) {
-          showGasToast("Pilih file Excel terlebih dahulu!", "warning");
-          return;
+    window.executeMigrateExcel = async function () {
+      if (pendingMigrateSheets.length === 0) {
+        showGasToast("Pilih file Excel terlebih dahulu!", "warning");
+        return;
+      }
+
+      const commitBtn = document.getElementById("btn-commit-migrate-excel");
+      const progWrap = document.getElementById("ds-migrate-progress-wrap");
+      const progBar = document.getElementById("ds-migrate-progress-bar");
+      const progText = document.getElementById("ds-migrate-progress-text");
+      const progPct = document.getElementById("ds-migrate-progress-pct");
+
+      if (commitBtn) {
+        commitBtn.disabled = true;
+        commitBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin" aria-hidden="true"></i> Memindahkan Data...';
+      }
+      if (progWrap) progWrap.classList.remove("hidden");
+
+      const adminEmail = (currentAdminUser && currentAdminUser.email) || "Admin";
+      let totalImported = 0;
+
+      try {
+        for (let i = 0; i < pendingMigrateSheets.length; i++) {
+          const item = pendingMigrateSheets[i];
+          const meta = getCategoryMeta(item.category);
+          const pct = Math.round(((i + 0.3) / pendingMigrateSheets.length) * 90);
+          if (progBar) progBar.style.width = pct + "%";
+          if (progPct) progPct.innerText = pct + "%";
+          if (progText) progText.innerText = "Memindahkan " + (meta ? meta.label : item.category) + " (" + item.rows.length + " baris)...";
+
+          const count = await dbImportCategoryRows(item.category, item.rows, adminEmail);
+          totalImported += count;
         }
 
-        const commitBtn = document.getElementById("btn-commit-migrate-excel");
-        const progWrap = document.getElementById("ds-migrate-progress-wrap");
-        const progBar = document.getElementById("ds-migrate-progress-bar");
-        const progText = document.getElementById("ds-migrate-progress-text");
-        const progPct = document.getElementById("ds-migrate-progress-pct");
+        if (progBar) progBar.style.width = "100%";
+        if (progPct) progPct.innerText = "100%";
+        if (progText) progText.innerText = "Pindah Data Selesai! Total " + totalImported + " baris tersimpan.";
 
+        await writeAuditLog(
+          adminEmail,
+          "MIGRATE_EXCEL_DATA",
+          `Pindah data Excel: ${totalImported} baris pada kategori [${pendingMigrateSheets.map((s) => s.category).join(", ")}]`
+        );
+
+        showGasToast("Pindah data Excel sukses (" + totalImported + " baris tersimpan)!", "success");
+
+        setTimeout(async () => {
+          window.resetMigratePreview();
+          await window.reloadGasData();
+          await window.refreshDataSettingsStats();
+        }, 1300);
+      } catch (err) {
+        showGasToast("Gagal memindahkan data Excel: " + err.message, "error");
+      } finally {
         if (commitBtn) {
-          commitBtn.disabled = true;
-          commitBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin" aria-hidden="true"></i> Memindahkan Data...';
+          commitBtn.disabled = false;
+          commitBtn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span>Eksekusi Pindah Data Sekarang</span>';
         }
-        if (progWrap) progWrap.classList.remove("hidden");
+      }
+    };
 
-        const adminEmail = (currentAdminUser && currentAdminUser.email) || "Admin";
-        let totalImported = 0;
+    // --- C. HAPUS DATA SESUAI KATEGORI (DENGAN KONFIRMASI GANDA & ANIMASI) ---
+    window.openDeleteCategoryModal = function () {
+      const chosen = Array.from(selectedDeleteCategories);
+      if (chosen.length === 0) {
+        showGasToast("Pilih minimal 1 kategori data yang ingin dihapus!", "warning");
+        return;
+      }
 
-        try {
-          for (let i = 0; i < pendingMigrateSheets.length; i++) {
-            const item = pendingMigrateSheets[i];
-            const meta = getCategoryMeta(item.category);
-            const pct = Math.round(((i + 0.3) / pendingMigrateSheets.length) * 90);
-            if (progBar) progBar.style.width = pct + "%";
-            if (progPct) progPct.innerText = pct + "%";
-            if (progText) progText.innerText = "Memindahkan " + (meta ? meta.label : item.category) + " (" + item.rows.length + " baris)...";
+      const periodFilter = ((document.getElementById("ds-delete-period-filter") || {}).value || "").trim();
+      const summaryEl = document.getElementById("ds-delete-confirm-summary");
+      const confirmInput = document.getElementById("ds-delete-confirm-input");
+      const execBtn = document.getElementById("btn-confirm-exec-delete");
 
-            const count = await dbImportCategoryRows(item.category, item.rows, adminEmail);
-            totalImported += count;
-          }
-
-          if (progBar) progBar.style.width = "100%";
-          if (progPct) progPct.innerText = "100%";
-          if (progText) progText.innerText = "Pindah Data Selesai! Total " + totalImported + " baris tersimpan.";
-
-          await writeAuditLog(
-            adminEmail,
-            "MIGRATE_EXCEL_DATA",
-            `Pindah data Excel: ${totalImported} baris pada kategori [${pendingMigrateSheets.map((s) => s.category).join(", ")}]`
+      if (summaryEl) {
+        summaryEl.innerHTML = chosen.map((key) => {
+          const meta = getCategoryMeta(key);
+          const count = cachedCategoryCounts[key] || 0;
+          const periodBadge = (periodFilter && (key === "payslips" || key === "download_logs"))
+            ? ' <span class="text-amber-300">(Periode ' + escapeHtml(periodFilter) + ')</span>'
+            : "";
+          return (
+            '<div class="flex items-center justify-between gap-2 text-slate-200">' +
+            '<span><i class="fa-solid ' + (meta ? meta.icon : "fa-database") + ' text-rose-400 mr-1.5" aria-hidden="true"></i>' +
+            escapeHtml(meta ? meta.label : key) + periodBadge + '</span>' +
+            '<span class="text-rose-300 font-bold">' + count + ' data</span>' +
+            '</div>'
           );
+        }).join("");
+      }
 
-          showGasToast("Pindah data Excel sukses (" + totalImported + " baris tersimpan)!", "success");
+      if (confirmInput) confirmInput.value = "";
+      if (execBtn) execBtn.disabled = true;
 
-          setTimeout(async () => {
-            window.resetMigratePreview();
-            await window.reloadGasData();
-            await window.refreshDataSettingsStats();
-          }, 1300);
-        } catch (err) {
-          showGasToast("Gagal memindahkan data Excel: " + err.message, "error");
-        } finally {
-          if (commitBtn) {
-            commitBtn.disabled = false;
-            commitBtn.innerHTML = '<i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span>Eksekusi Pindah Data Sekarang</span>';
-          }
-        }
-      };
+      const modal = document.getElementById("gas-modal-confirm-delete");
+      if (modal) {
+        modal.classList.remove("hidden");
+        if (confirmInput) setTimeout(() => confirmInput.focus(), 60);
+      }
+    };
 
-      // --- C. HAPUS DATA SESUAI KATEGORI (DENGAN KONFIRMASI GANDA & ANIMASI) ---
-      window.openDeleteCategoryModal = function () {
-        const chosen = Array.from(selectedDeleteCategories);
-        if (chosen.length === 0) {
-          showGasToast("Pilih minimal 1 kategori data yang ingin dihapus!", "warning");
-          return;
-        }
+    window.closeDeleteCategoryModal = function () {
+      const modal = document.getElementById("gas-modal-confirm-delete");
+      if (modal) modal.classList.add("hidden");
+    };
 
-        const periodFilter = ((document.getElementById("ds-delete-period-filter") || {}).value || "").trim();
-        const summaryEl = document.getElementById("ds-delete-confirm-summary");
-        const confirmInput = document.getElementById("ds-delete-confirm-input");
-        const execBtn = document.getElementById("btn-confirm-exec-delete");
+    window.validateDeleteConfirmInput = function () {
+      const input = document.getElementById("ds-delete-confirm-input");
+      const btn = document.getElementById("btn-confirm-exec-delete");
+      if (!input || !btn) return;
+      btn.disabled = input.value.trim().toUpperCase() !== "HAPUS";
+    };
 
-        if (summaryEl) {
-          summaryEl.innerHTML = chosen.map((key) => {
-            const meta = getCategoryMeta(key);
-            const count = cachedCategoryCounts[key] || 0;
-            const periodBadge = (periodFilter && (key === "payslips" || key === "download_logs"))
-              ? ' <span class="text-amber-300">(Periode ' + escapeHtml(periodFilter) + ')</span>'
-              : "";
-            return (
-              '<div class="flex items-center justify-between gap-2 text-slate-200">' +
-              '<span><i class="fa-solid ' + (meta ? meta.icon : "fa-database") + ' text-rose-400 mr-1.5" aria-hidden="true"></i>' +
-              escapeHtml(meta ? meta.label : key) + periodBadge + '</span>' +
-              '<span class="text-rose-300 font-bold">' + count + ' data</span>' +
-              '</div>'
-            );
-          }).join("");
-        }
+    async function dbDeleteCategoryRecords(catKey, periodFilter) {
+      const cleanPeriod = safePeriodStr(periodFilter);
 
-        if (confirmInput) confirmInput.value = "";
-        if (execBtn) execBtn.disabled = true;
-
-        const modal = document.getElementById("gas-modal-confirm-delete");
-        if (modal) {
-          modal.classList.remove("hidden");
-          if (confirmInput) setTimeout(() => confirmInput.focus(), 60);
-        }
-      };
-
-      window.closeDeleteCategoryModal = function () {
-        const modal = document.getElementById("gas-modal-confirm-delete");
-        if (modal) modal.classList.add("hidden");
-      };
-
-      window.validateDeleteConfirmInput = function () {
-        const input = document.getElementById("ds-delete-confirm-input");
-        const btn = document.getElementById("btn-confirm-exec-delete");
-        if (!input || !btn) return;
-        btn.disabled = input.value.trim().toUpperCase() !== "HAPUS";
-      };
-
-      async function dbDeleteCategoryRecords(catKey, periodFilter) {
-        const cleanPeriod = safePeriodStr(periodFilter);
-
-        if (IS_PREVIEW) {
-          const list = previewStore[catKey] || [];
-          if (cleanPeriod && (catKey === "payslips" || catKey === "download_logs")) {
-            const before = list.length;
-            previewStore[catKey] = list.filter((item) => safePeriodStr(item.periodId) !== cleanPeriod);
-            if (catKey === "payslips") {
-              const remainingIds = new Set(previewStore.payslips.map((p) => p.payslipId));
-              Object.keys(previewStore.payslip_files).forEach((id) => {
-                if (!remainingIds.has(id)) delete previewStore.payslip_files[id];
-              });
-            }
-            return before - previewStore[catKey].length;
-          }
-          const deleted = list.length;
-          previewStore[catKey] = [];
-          if (catKey === "payslips") previewStore.payslip_files = {};
-          return deleted;
-        }
-
-        const colName = COLLECTIONS[catKey.toUpperCase()] || catKey;
-        const snap = await getDocs(collection(fbDb, colName));
-        const docsToDelete = snap.docs.filter((d) => {
-          if (cleanPeriod && (catKey === "payslips" || catKey === "download_logs")) {
-            return safePeriodStr(d.data().periodId) === cleanPeriod;
-          }
-          return true;
-        });
-
-        const BATCH_MAX = 400;
-        let batch = writeBatch(fbDb);
-        let ops = 0;
-
-        async function flushDeleteBatch() {
-          if (ops > 0) {
-            await batch.commit();
-            batch = writeBatch(fbDb);
-            ops = 0;
-          }
-        }
-
-        for (const d of docsToDelete) {
-          batch.delete(d.ref);
-          ops++;
-
-          // Bersihkan indeks PIN jika menghapus kategori employees
-          if (catKey === "employees" && d.data().pinHash) {
-            batch.delete(doc(fbDb, COLLECTIONS.PIN_DIRECTORY, d.data().pinHash));
-            ops++;
-          }
-
-          // Bersihkan file PDF & chunk jika menghapus kategori payslips
+      if (IS_PREVIEW) {
+        const list = previewStore[catKey] || [];
+        if (cleanPeriod && (catKey === "payslips" || catKey === "download_logs")) {
+          const before = list.length;
+          previewStore[catKey] = list.filter((item) => safePeriodStr(item.periodId) !== cleanPeriod);
           if (catKey === "payslips") {
-            const slipId = d.id;
-            try {
-              const chunksSnap = await getDocs(collection(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId, "chunks"));
-              for (const ch of chunksSnap.docs) {
-                batch.delete(ch.ref);
-                ops++;
-                if (ops >= BATCH_MAX) await flushDeleteBatch();
-              }
-              batch.delete(doc(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId));
-              ops++;
-            } catch (e) { }
+            const remainingIds = new Set(previewStore.payslips.map((p) => p.payslipId));
+            Object.keys(previewStore.payslip_files).forEach((id) => {
+              if (!remainingIds.has(id)) delete previewStore.payslip_files[id];
+            });
           }
+          return before - previewStore[catKey].length;
+        }
+        const deleted = list.length;
+        previewStore[catKey] = [];
+        if (catKey === "payslips") previewStore.payslip_files = {};
+        return deleted;
+      }
 
-          if (ops >= BATCH_MAX) {
-            await flushDeleteBatch();
-          }
+      const colName = COLLECTIONS[catKey.toUpperCase()] || catKey;
+      const snap = await getDocs(collection(fbDb, colName));
+      const docsToDelete = snap.docs.filter((d) => {
+        if (cleanPeriod && (catKey === "payslips" || catKey === "download_logs")) {
+          return safePeriodStr(d.data().periodId) === cleanPeriod;
+        }
+        return true;
+      });
+
+      const BATCH_MAX = 400;
+      let batch = writeBatch(fbDb);
+      let ops = 0;
+
+      async function flushDeleteBatch() {
+        if (ops > 0) {
+          await batch.commit();
+          batch = writeBatch(fbDb);
+          ops = 0;
+        }
+      }
+
+      for (const d of docsToDelete) {
+        batch.delete(d.ref);
+        ops++;
+
+        // Bersihkan indeks PIN jika menghapus kategori employees
+        if (catKey === "employees" && d.data().pinHash) {
+          batch.delete(doc(fbDb, COLLECTIONS.PIN_DIRECTORY, d.data().pinHash));
+          ops++;
         }
 
-        await flushDeleteBatch();
-
-        // Pastikan pin_directory bersih menyeluruh saat semua karyawan dihapus
-        if (catKey === "employees" && !cleanPeriod) {
+        // Bersihkan file PDF & chunk jika menghapus kategori payslips
+        if (catKey === "payslips") {
+          const slipId = d.id;
           try {
-            const pinSnap = await getDocs(collection(fbDb, COLLECTIONS.PIN_DIRECTORY));
-            for (const pd of pinSnap.docs) {
-              batch.delete(pd.ref);
+            const chunksSnap = await getDocs(collection(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId, "chunks"));
+            for (const ch of chunksSnap.docs) {
+              batch.delete(ch.ref);
               ops++;
               if (ops >= BATCH_MAX) await flushDeleteBatch();
             }
-            await flushDeleteBatch();
+            batch.delete(doc(fbDb, COLLECTIONS.PAYSLIP_FILES, slipId));
+            ops++;
           } catch (e) { }
         }
 
-        return docsToDelete.length;
+        if (ops >= BATCH_MAX) {
+          await flushDeleteBatch();
+        }
       }
 
-        window.executeDeleteCategories = async function () {
-          const confirmInput = document.getElementById("ds-delete-confirm-input");
-          if (!confirmInput || confirmInput.value.trim().toUpperCase() !== "HAPUS") {
-            showGasToast("Ketik HAPUS terlebih dahulu untuk konfirmasi.", "warning");
-            return;
+      await flushDeleteBatch();
+
+      // Pastikan pin_directory bersih menyeluruh saat semua karyawan dihapus
+      if (catKey === "employees" && !cleanPeriod) {
+        try {
+          const pinSnap = await getDocs(collection(fbDb, COLLECTIONS.PIN_DIRECTORY));
+          for (const pd of pinSnap.docs) {
+            batch.delete(pd.ref);
+            ops++;
+            if (ops >= BATCH_MAX) await flushDeleteBatch();
           }
+          await flushDeleteBatch();
+        } catch (e) { }
+      }
 
-          const chosen = Array.from(selectedDeleteCategories);
-          const periodFilter = ((document.getElementById("ds-delete-period-filter") || {}).value || "").trim();
-          window.closeDeleteCategoryModal();
+      return docsToDelete.length;
+    }
 
-          const openBtn = document.getElementById("btn-open-delete-confirm");
-          const progWrap = document.getElementById("ds-delete-progress-wrap");
-          const progBar = document.getElementById("ds-delete-progress-bar");
-          const progText = document.getElementById("ds-delete-progress-text");
-          const progPct = document.getElementById("ds-delete-progress-pct");
+    window.executeDeleteCategories = async function () {
+      const confirmInput = document.getElementById("ds-delete-confirm-input");
+      if (!confirmInput || confirmInput.value.trim().toUpperCase() !== "HAPUS") {
+        showGasToast("Ketik HAPUS terlebih dahulu untuk konfirmasi.", "warning");
+        return;
+      }
 
-          if (openBtn) openBtn.disabled = true;
-          if (progWrap) progWrap.classList.remove("hidden");
+      const chosen = Array.from(selectedDeleteCategories);
+      const periodFilter = ((document.getElementById("ds-delete-period-filter") || {}).value || "").trim();
+      window.closeDeleteCategoryModal();
 
-          let totalDeleted = 0;
+      const openBtn = document.getElementById("btn-open-delete-confirm");
+      const progWrap = document.getElementById("ds-delete-progress-wrap");
+      const progBar = document.getElementById("ds-delete-progress-bar");
+      const progText = document.getElementById("ds-delete-progress-text");
+      const progPct = document.getElementById("ds-delete-progress-pct");
 
-          try {
-            for (let i = 0; i < chosen.length; i++) {
-              const key = chosen[i];
-              const meta = getCategoryMeta(key);
-              const pct = Math.round(((i + 0.4) / chosen.length) * 90);
-              if (progBar) progBar.style.width = pct + "%";
-              if (progPct) progPct.innerText = pct + "%";
-              if (progText) progText.innerText = "Menghapus kategori " + (meta ? meta.label : key) + "...";
+      if (openBtn) openBtn.disabled = true;
+      if (progWrap) progWrap.classList.remove("hidden");
 
-              const deleted = await dbDeleteCategoryRecords(key, periodFilter);
-              totalDeleted += deleted;
-              await new Promise((r) => setTimeout(r, 150));
-            }
+      let totalDeleted = 0;
 
-            if (progBar) progBar.style.width = "100%";
-            if (progPct) progPct.innerText = "100%";
-            if (progText) progText.innerText = "Penghapusan selesai! Total " + totalDeleted + " data dibersihkan.";
+      try {
+        for (let i = 0; i < chosen.length; i++) {
+          const key = chosen[i];
+          const meta = getCategoryMeta(key);
+          const pct = Math.round(((i + 0.4) / chosen.length) * 90);
+          if (progBar) progBar.style.width = pct + "%";
+          if (progPct) progPct.innerText = pct + "%";
+          if (progText) progText.innerText = "Menghapus kategori " + (meta ? meta.label : key) + "...";
 
-            // Catat audit trail setelah pembersihan (kecuali jika admin sengaja hanya membersihkan audit_logs)
-            if (!(chosen.length === 1 && chosen[0] === "audit_logs")) {
-              await writeAuditLog(
-                (currentAdminUser && currentAdminUser.email) || "Admin",
-                "PURGE_DATA_CATEGORY",
-                `Menghapus ${totalDeleted} data kategori [${chosen.join(", ")}]` + (periodFilter ? ` (Periode: ${periodFilter})` : "")
-              );
-            }
-
-            selectedDeleteCategories.clear();
-            showGasToast("Berhasil menghapus " + totalDeleted + " data dari " + chosen.length + " kategori!", "success");
-
-            await window.reloadGasData();
-            await window.refreshDataSettingsStats();
-          } catch (err) {
-            showGasToast("Gagal menghapus data kategori: " + err.message, "error");
-          } finally {
-            if (openBtn) openBtn.disabled = false;
-            setTimeout(() => {
-              if (progWrap) progWrap.classList.add("hidden");
-              if (progBar) progBar.style.width = "0%";
-            }, 2200);
-          }
-        };
-
-        // ================= KEYBOARD SUPPORT (PIN KEYPAD & MODAL ESC) =================
-        document.addEventListener("keydown", (e) => {
-          const modalDel = document.getElementById("gas-modal-confirm-delete");
-          if (e.key === "Escape" && modalDel && !modalDel.classList.contains("hidden")) {
-            window.closeDeleteCategoryModal();
-            return;
-          }
-
-          const modalEmp = document.getElementById("gas-modal-emp");
-          if (e.key === "Escape" && modalEmp && !modalEmp.classList.contains("hidden")) {
-            window.closeGasModalEmployee();
-            return;
-          }
-
-          const empPortal = document.getElementById("portal-gas-employee");
-          if (!empPortal || empPortal.classList.contains("hidden")) return;
-          if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-
-          if (/^\d$/.test(e.key)) {
-            e.preventDefault();
-            window.pressGasKey(e.key);
-          } else if (e.key === "Backspace") {
-            e.preventDefault();
-            window.pressGasKey("DEL");
-          } else if (e.key === "Escape") {
-            e.preventDefault();
-            window.pressGasKey("CLR");
-          } else if (e.key === "Enter" && gasEnteredPin.length === 6) {
-            e.preventDefault();
-            window.submitGasEmployeePin();
-          }
-        });
-
-        // ================= PENGATUR TEMA DUAL-MODE (LIGHT & DARK NEON) =================
-        let currentAppTheme = "dark";
-
-        function applyAppTheme(themeName, persist) {
-          const mode = themeName === "light" ? "light" : "dark";
-          currentAppTheme = mode;
-
-          const appRoot = document.getElementById("cyber-slipgaji-app");
-          if (appRoot) {
-            appRoot.setAttribute("data-theme", mode);
-          }
-
-          document.querySelectorAll(".sg-theme-switch").forEach((btn) => {
-            btn.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
-            btn.setAttribute("title", mode === "dark" ? "Beralih ke Mode Light" : "Beralih ke Mode Dark Neon");
-            const knob = btn.querySelector(".sg-theme-knob");
-            const lbl = btn.querySelector(".sg-theme-label");
-            if (knob) {
-              knob.innerHTML = mode === "dark"
-                ? '<i class="fa-solid fa-moon" aria-hidden="true"></i>'
-                : '<i class="fa-solid fa-sun" aria-hidden="true"></i>';
-            }
-            if (lbl) {
-              lbl.textContent = mode === "dark" ? "Neon" : "Light";
-            }
-          });
-
-          if (persist) {
-            try {
-              localStorage.setItem("SG_UI_THEME", mode);
-            } catch (e) { }
-          }
+          const deleted = await dbDeleteCategoryRecords(key, periodFilter);
+          totalDeleted += deleted;
+          await new Promise((r) => setTimeout(r, 150));
         }
 
-        window.toggleAppTheme = function () {
-          const nextTheme = currentAppTheme === "dark" ? "light" : "dark";
-          applyAppTheme(nextTheme, true);
-        };
+        if (progBar) progBar.style.width = "100%";
+        if (progPct) progPct.innerText = "100%";
+        if (progText) progText.innerText = "Penghapusan selesai! Total " + totalDeleted + " data dibersihkan.";
 
-        // ================= INISIALISASI APLIKASI =================
-        function initApp() {
-          // Teleport container utama langsung ke <body> agar bebas dari container Blogger yang memiliki transform/overflow:hidden
-          const appRootEl = document.getElementById("cyber-slipgaji-app");
-          if (appRootEl && document.body && appRootEl.parentNode !== document.body) {
-            document.body.appendChild(appRootEl);
-          }
+        // Catat audit trail setelah pembersihan (kecuali jika admin sengaja hanya membersihkan audit_logs)
+        if (!(chosen.length === 1 && chosen[0] === "audit_logs")) {
+          await writeAuditLog(
+            (currentAdminUser && currentAdminUser.email) || "Admin",
+            "PURGE_DATA_CATEGORY",
+            `Menghapus ${totalDeleted} data kategori [${chosen.join(", ")}]` + (periodFilter ? ` (Periode: ${periodFilter})` : "")
+          );
+        }
 
-          // Terapkan tema UI tersimpan (default Dark Neon; tidak menyimpan data aplikasi)
-          let savedTheme = "dark";
-          try {
-            const t = localStorage.getItem("SG_UI_THEME");
-            if (t === "light" || t === "dark") savedTheme = t;
-          } catch (e) { }
-          applyAppTheme(savedTheme, false);
+        selectedDeleteCategories.clear();
+        showGasToast("Berhasil menghapus " + totalDeleted + " data dari " + chosen.length + " kategori!", "success");
 
-          // Kunci scroll halaman Blogger agar aplikasi tampil 100% Full-Page tanpa konflik layout
-          document.documentElement.classList.add("sg-fb-lock");
-          document.body.classList.add("sg-fb-lock");
+        await window.reloadGasData();
+        await window.refreshDataSettingsStats();
+      } catch (err) {
+        showGasToast("Gagal menghapus data kategori: " + err.message, "error");
+      } finally {
+        if (openBtn) openBtn.disabled = false;
+        setTimeout(() => {
+          if (progWrap) progWrap.classList.add("hidden");
+          if (progBar) progBar.style.width = "0%";
+        }, 2200);
+      }
+    };
 
-          // Mode Preview UI (KETAT: hanya muncul ketika IS_PREVIEW === true)
-          if (IS_PREVIEW) {
-            const banner = document.getElementById("gas-preview-banner");
-            if (banner) banner.classList.remove("hidden");
+    // ================= KEYBOARD SUPPORT (PIN KEYPAD & MODAL ESC) =================
+    document.addEventListener("keydown", (e) => {
+      const modalDel = document.getElementById("gas-modal-confirm-delete");
+      if (e.key === "Escape" && modalDel && !modalDel.classList.contains("hidden")) {
+        window.closeDeleteCategoryModal();
+        return;
+      }
 
-            const empHint = document.getElementById("preview-emp-hint");
-            if (empHint) {
-              empHint.classList.remove("hidden");
-              empHint.innerHTML =
-                '<p class="font-bold text-cyan-300"><i class="fa-solid fa-flask mr-1" aria-hidden="true"></i> Akun Uji Coba (Mode Preview):</p>' +
-                '<p>PIN Aktif Terikat: <code class="text-white font-bold">123456</code> (KRY001 - Budi Santoso)</p>' +
-                '<p>PIN Device Baru: <code class="text-amber-300 font-bold">654321</code> (KRY002 - Uji Request Binding)</p>';
-            }
+      const modalEmp = document.getElementById("gas-modal-emp");
+      if (e.key === "Escape" && modalEmp && !modalEmp.classList.contains("hidden")) {
+        window.closeGasModalEmployee();
+        return;
+      }
 
-            const adminHint = document.getElementById("preview-admin-hint");
-            if (adminHint) {
-              adminHint.classList.remove("hidden");
-              adminHint.innerHTML =
-                '<p class="font-bold text-cyan-300"><i class="fa-solid fa-flask mr-1" aria-hidden="true"></i> Login Admin Demo (Mode Preview):</p>' +
-                '<p>Email: <code class="text-white font-bold">admin@payroll.com</code> | Sandi: <code class="text-white font-bold">admin123456</code></p>';
-            }
-          }
+      const empPortal = document.getElementById("portal-gas-employee");
+      if (!empPortal || empPortal.classList.contains("hidden")) return;
+      if (document.activeElement && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
 
-          const devDisplay = document.getElementById("gas-device-display");
-          if (devDisplay) {
-            devDisplay.innerText = localDeviceName + " (" + localDeviceId.substring(0, 8) + ")";
-          }
+      if (/^\d$/.test(e.key)) {
+        e.preventDefault();
+        window.pressGasKey(e.key);
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        window.pressGasKey("DEL");
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        window.pressGasKey("CLR");
+      } else if (e.key === "Enter" && gasEnteredPin.length === 6) {
+        e.preventDefault();
+        window.submitGasEmployeePin();
+      }
+    });
 
-          setupBulkDragDrop();
-          setupMigrateExcelDragDrop();
-          renderDataCategoryCards();
+    // ================= PENGATUR TEMA DUAL-MODE (LIGHT & DARK NEON) =================
+    let currentAppTheme = "dark";
 
-          const dbStatusLbl = document.getElementById("sg-db-status-lbl");
-          if (dbStatusLbl) {
-            if (IS_PREVIEW) {
-              dbStatusLbl.innerText = "Mode Preview (In-Memory)";
-            } else if (isFirebaseConfigPlaceholder) {
-              dbStatusLbl.innerText = "Config Firebase Belum Diisi";
-            } else {
-              dbStatusLbl.innerText = "Firestore: " + firebaseConfig.projectId;
-            }
-          }
+    function applyAppTheme(themeName, persist) {
+      const mode = themeName === "light" ? "light" : "dark";
+      currentAppTheme = mode;
 
-          if (!IS_PREVIEW && isFirebaseConfigPlaceholder) {
-            showGasToast("Isi firebaseConfig dengan kredensial proyek Firebase Anda agar data tersimpan ke Cloud Firestore.", "warning");
-          }
+      const appRoot = document.getElementById("cyber-slipgaji-app");
+      if (appRoot) {
+        appRoot.setAttribute("data-theme", mode);
+      }
 
-          // Pantau sesi Firebase Auth Admin secara otomatis (Mode Produksi)
-          if (!IS_PREVIEW && !isFirebaseConfigPlaceholder) {
-            ensureFirebaseReady()
-              .then(() => {
-                if (fbAuth && !fbAuthListenerAttached) {
-                  fbAuthListenerAttached = true;
-                  onAuthStateChanged(fbAuth, async (user) => {
-                    if (user && !user.isAnonymous && user.email) {
-                      try {
-                        const authAdminProfile = await verifyAdminProfile(user);
-                        if (authAdminProfile) {
-                          currentAdminUser = authAdminProfile;
-                          syncAdminLabels(authAdminProfile.email);
-                        } else {
-                          currentAdminUser = null;
-                        }
-                      } catch (e) {
-                        currentAdminUser = null;
-                      }
+      document.querySelectorAll(".sg-theme-switch").forEach((btn) => {
+        btn.setAttribute("aria-pressed", mode === "dark" ? "true" : "false");
+        btn.setAttribute("title", mode === "dark" ? "Beralih ke Mode Light" : "Beralih ke Mode Dark Neon");
+        const knob = btn.querySelector(".sg-theme-knob");
+        const lbl = btn.querySelector(".sg-theme-label");
+        if (knob) {
+          knob.innerHTML = mode === "dark"
+            ? '<i class="fa-solid fa-moon" aria-hidden="true"></i>'
+            : '<i class="fa-solid fa-sun" aria-hidden="true"></i>';
+        }
+        if (lbl) {
+          lbl.textContent = mode === "dark" ? "Neon" : "Light";
+        }
+      });
+
+      if (persist) {
+        try {
+          localStorage.setItem("SG_UI_THEME", mode);
+        } catch (e) { }
+      }
+    }
+
+    window.toggleAppTheme = function () {
+      const nextTheme = currentAppTheme === "dark" ? "light" : "dark";
+      applyAppTheme(nextTheme, true);
+    };
+
+    // ================= INISIALISASI APLIKASI =================
+    function initApp() {
+      // Teleport container utama langsung ke <body> agar bebas dari container Blogger yang memiliki transform/overflow:hidden
+      const appRootEl = document.getElementById("cyber-slipgaji-app");
+      if (appRootEl && document.body && appRootEl.parentNode !== document.body) {
+        document.body.appendChild(appRootEl);
+      }
+
+      // Terapkan tema UI tersimpan (default Dark Neon; tidak menyimpan data aplikasi)
+      let savedTheme = "dark";
+      try {
+        const t = localStorage.getItem("SG_UI_THEME");
+        if (t === "light" || t === "dark") savedTheme = t;
+      } catch (e) { }
+      applyAppTheme(savedTheme, false);
+
+      // Kunci scroll halaman Blogger agar aplikasi tampil 100% Full-Page tanpa konflik layout
+      document.documentElement.classList.add("sg-fb-lock");
+      document.body.classList.add("sg-fb-lock");
+
+      // Mode Preview UI (KETAT: hanya muncul ketika IS_PREVIEW === true)
+      if (IS_PREVIEW) {
+        const banner = document.getElementById("gas-preview-banner");
+        if (banner) banner.classList.remove("hidden");
+
+        const empHint = document.getElementById("preview-emp-hint");
+        if (empHint) {
+          empHint.classList.remove("hidden");
+          empHint.innerHTML =
+            '<p class="font-bold text-cyan-300"><i class="fa-solid fa-flask mr-1" aria-hidden="true"></i> Akun Uji Coba (Mode Preview):</p>' +
+            '<p>PIN Aktif Terikat: <code class="text-white font-bold">123456</code> (KRY001 - Budi Santoso)</p>' +
+            '<p>PIN Device Baru: <code class="text-amber-300 font-bold">654321</code> (KRY002 - Uji Request Binding)</p>';
+        }
+
+        const adminHint = document.getElementById("preview-admin-hint");
+        if (adminHint) {
+          adminHint.classList.remove("hidden");
+          adminHint.innerHTML =
+            '<p class="font-bold text-cyan-300"><i class="fa-solid fa-flask mr-1" aria-hidden="true"></i> Login Admin Demo (Mode Preview):</p>' +
+            '<p>Email: <code class="text-white font-bold">admin@payroll.com</code> | Sandi: <code class="text-white font-bold">admin123456</code></p>';
+        }
+      }
+
+      const devDisplay = document.getElementById("gas-device-display");
+      if (devDisplay) {
+        devDisplay.innerText = localDeviceName + " (" + localDeviceId.substring(0, 8) + ")";
+      }
+
+      setupBulkDragDrop();
+      setupMigrateExcelDragDrop();
+      renderDataCategoryCards();
+
+      const dbStatusLbl = document.getElementById("sg-db-status-lbl");
+      if (dbStatusLbl) {
+        if (IS_PREVIEW) {
+          dbStatusLbl.innerText = "Mode Preview (In-Memory)";
+        } else if (isFirebaseConfigPlaceholder) {
+          dbStatusLbl.innerText = "Config Firebase Belum Diisi";
+        } else {
+          dbStatusLbl.innerText = "Firestore: " + firebaseConfig.projectId;
+        }
+      }
+
+      if (!IS_PREVIEW && isFirebaseConfigPlaceholder) {
+        showGasToast("Isi firebaseConfig dengan kredensial proyek Firebase Anda agar data tersimpan ke Cloud Firestore.", "warning");
+      }
+
+      // Pantau sesi Firebase Auth Admin secara otomatis (Mode Produksi)
+      if (!IS_PREVIEW && !isFirebaseConfigPlaceholder) {
+        ensureFirebaseReady()
+          .then(() => {
+            if (fbAuth && !fbAuthListenerAttached) {
+              fbAuthListenerAttached = true;
+              onAuthStateChanged(fbAuth, async (user) => {
+                if (user && !user.isAnonymous && user.email) {
+                  try {
+                    const authAdminProfile = await verifyAdminProfile(user);
+                    if (authAdminProfile) {
+                      currentAdminUser = authAdminProfile;
+                      syncAdminLabels(authAdminProfile.email);
                     } else {
                       currentAdminUser = null;
                     }
-                  });
+                  } catch (e) {
+                    currentAdminUser = null;
+                  }
+                } else {
+                  currentAdminUser = null;
                 }
-              })
-              .catch((err) => {
-                showGasToast("Gagal menghubungkan Firebase SDK: " + (err && err.message ? err.message : "Periksa koneksi"), "error");
               });
-          }
-        }
+            }
+          })
+          .catch((err) => {
+            showGasToast("Gagal menghubungkan Firebase SDK: " + (err && err.message ? err.message : "Periksa koneksi"), "error");
+          });
+      }
+    }
 
-          if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", initApp);
-          } else {
-            initApp();
-          }
-          console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.6 Blogger-Safe | Auto-Bind | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
-})();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+    console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.5 Blogger-Safe | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
+  })();
 </script>
