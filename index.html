@@ -101,7 +101,10 @@
   #cyber-slipgaji-app #ds-migrate-preview-box.hidden,
   #cyber-slipgaji-app #ds-migrate-progress-wrap.hidden,
   #cyber-slipgaji-app #ds-delete-progress-wrap.hidden,
-  #cyber-slipgaji-app #gas-pending-badge-mobile.hidden {
+  #cyber-slipgaji-app #gas-pending-badge-mobile.hidden,
+  #cyber-slipgaji-app #gas-pin-lock-banner.hidden,
+  #cyber-slipgaji-app #gas-pin-attempt-hint.hidden,
+  #cyber-slipgaji-app #btn-rerequest-unblock.hidden {
     display: none !important;
   }
 
@@ -1109,12 +1112,36 @@
 
       <!-- Device Binding Info -->
       <div
-        class="mb-5 py-2 px-3.5 rounded-full bg-slate-900/90 border border-cyan-500/25 flex items-center justify-between text-xs font-mono">
+        class="mb-4 py-2 px-3.5 rounded-full bg-slate-900/90 border border-cyan-500/25 flex items-center justify-between text-xs font-mono">
         <span class="flex items-center gap-2 text-slate-200 min-w-0">
           <i class="fa-solid fa-mobile-screen-button text-cyan-400 shrink-0" aria-hidden="true"></i>
           <span id="gas-device-display" class="truncate">Mendeteksi Perangkat...</span>
         </span>
         <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shrink-0 ml-2" aria-hidden="true"></span>
+      </div>
+
+      <!-- Banner Status Blokir Perangkat (Hanya Muncul Saat Salah PIN 3x / Terblokir) -->
+      <div id="gas-pin-lock-banner"
+        class="hidden mb-4 p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/45 text-xs font-mono text-rose-200 space-y-2">
+        <div class="flex items-start gap-2.5">
+          <i class="fa-solid fa-shield-exclamation text-rose-400 text-base mt-0.5 shrink-0" aria-hidden="true"></i>
+          <div class="min-w-0 space-y-1">
+            <p id="gas-pin-lock-title" class="font-bold text-rose-300">Perangkat Terblokir (Salah PIN 3x)</p>
+            <p id="gas-pin-lock-desc" class="text-[11px] leading-relaxed text-slate-200">
+              Permintaan buka blokir telah dikirim ke Admin. Setelah Admin menyetujui, masukkan PIN Anda untuk masuk kembali.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" id="btn-check-unblock" onclick="window.checkDeviceUnblockNow()"
+            class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/35 text-cyan-200 text-[11px] font-bold transition">
+            <i class="fa-solid fa-rotate mr-1" aria-hidden="true"></i> Cek Status Blokir
+          </button>
+          <button type="button" id="btn-rerequest-unblock" onclick="window.reRequestDeviceUnblock()"
+            class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/35 text-amber-200 text-[11px] font-bold transition">
+            <i class="fa-solid fa-paper-plane mr-1" aria-hidden="true"></i> Ajukan Ulang Buka Blokir
+          </button>
+        </div>
       </div>
 
       <!-- 6-Digit PIN Indicator -->
@@ -1142,6 +1169,7 @@
             class="gas-pin-dot w-11 h-14 rounded-xl border border-slate-700 bg-[#090D16] flex items-center justify-center text-xl font-mono font-bold text-cyan-400 transition-all">
           </div>
         </div>
+        <p id="gas-pin-attempt-hint" class="hidden mt-2.5 text-center text-[11px] font-mono text-amber-300 font-semibold"></p>
       </div>
 
       <!-- Cyber Virtual Keypad -->
@@ -1185,7 +1213,7 @@
       <div
         class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300 font-mono">
         <span class="text-[11px] flex items-center gap-1.5">
-          <i class="fa-solid fa-lock text-cyan-400" aria-hidden="true"></i> Firebase Cloud Security
+          <i class="fa-solid fa-lock text-cyan-400" aria-hidden="true"></i> Firebase Cloud Security &bull; v2.6
         </span>
         <button type="button" onclick="window.toggleGasPortal('admin-login')"
           class="hover:text-cyan-300 transition flex items-center gap-1.5 py-1.5 px-2 rounded-lg">
@@ -1604,16 +1632,20 @@
       <!-- TAB 3: DEVICE BINDING (APPROVALS) -->
       <div id="gas-pane-tab-device" class="gas-tab-pane hidden space-y-6">
         <div class="neon-card p-4 sm:p-5 rounded-2xl border-amber-500/35">
-          <h3 class="font-bold text-sm text-white mb-3 flex items-center gap-2">
+          <h3 class="font-bold text-sm text-white mb-1.5 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" aria-hidden="true"></span>
-            Permintaan Registrasi Perangkat Baru (Pending Approval)
+            Permintaan Persetujuan Perangkat (Ganti HP &amp; Buka Blokir Salah PIN)
           </h3>
+          <p class="text-[11px] font-mono text-slate-400 mb-3">
+            Login pertama kali otomatis terikat tanpa persetujuan. Daftar ini hanya menampilkan permintaan <strong class="text-amber-300">Ganti HP</strong> atau <strong class="text-rose-300">Buka Blokir Salah PIN (3x)</strong>.
+          </p>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs font-mono min-w-[600px]">
+            <table class="w-full text-left text-xs font-mono min-w-[680px]">
               <thead class="bg-[#090D16] text-amber-300 uppercase">
                 <tr>
                   <th class="p-3">Waktu Request</th>
                   <th class="p-3">ID Karyawan</th>
+                  <th class="p-3">Alasan</th>
                   <th class="p-3">Nama Perangkat</th>
                   <th class="p-3">Fingerprint</th>
                   <th class="p-3 text-right">Keputusan</th>
@@ -2306,7 +2338,7 @@
     // =========================================================================
     let initializeApp, getApps, getApp;
     let getAuth, signInWithEmailAndPassword, signInAnonymously, signOut, onAuthStateChanged;
-    let getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, writeBatch;
+    let getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, query, where, limit, writeBatch;
     let getStorage, storageRef, uploadString, getBytes;
 
     // Nama Koleksi Firestore (100% Konsisten dengan Struktur Tabel Sebelumnya)
@@ -2384,6 +2416,7 @@
           deleteDoc = fsMod.deleteDoc;
           query = fsMod.query;
           where = fsMod.where;
+          limit = fsMod.limit;
           writeBatch = fsMod.writeBatch;
 
           if (stMod) {
@@ -2425,6 +2458,51 @@
     const localDeviceName = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
       ? "Smartphone (Mobile)"
       : "Desktop Browser";
+
+    // =========================================================================
+    // KEAMANAN SALAH PIN & BLOKIR PERANGKAT (MAKS 3x PERCOBAAN SALAH)
+    // =========================================================================
+    const MAX_PIN_ATTEMPTS = 3;
+    const PIN_FAIL_STORAGE_KEY = "SG_PIN_FAIL_COUNT";
+    const DEVICE_BLOCKED_STORAGE_KEY = "SG_DEVICE_BLOCKED";
+
+    function getLocalPinFailCount() {
+      try {
+        const val = parseInt(window.localStorage.getItem(PIN_FAIL_STORAGE_KEY) || "0", 10);
+        return Number.isFinite(val) && val > 0 ? val : 0;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function setLocalPinFailCount(count) {
+      try {
+        const safeCount = Math.max(0, parseInt(count, 10) || 0);
+        if (safeCount === 0) {
+          window.localStorage.removeItem(PIN_FAIL_STORAGE_KEY);
+        } else {
+          window.localStorage.setItem(PIN_FAIL_STORAGE_KEY, String(safeCount));
+        }
+      } catch (e) { }
+    }
+
+    function isLocalDeviceBlocked() {
+      try {
+        return window.localStorage.getItem(DEVICE_BLOCKED_STORAGE_KEY) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setLocalDeviceBlocked(blocked) {
+      try {
+        if (blocked) {
+          window.localStorage.setItem(DEVICE_BLOCKED_STORAGE_KEY, "1");
+        } else {
+          window.localStorage.removeItem(DEVICE_BLOCKED_STORAGE_KEY);
+        }
+      } catch (e) { }
+    }
 
     // =========================================================================
     // STATE RUNTIME (IN-MEMORY)
@@ -2641,18 +2719,20 @@
       });
     }
 
-    // Pastikan sesi Firebase Auth tersedia (Anonymous untuk Portal Karyawan)
+    let anonymousAuthDisabled = false;
+
+    // Pastikan sesi Firebase Auth tersedia (Anonymous opsional; tidak pernah memblokir login karyawan
+    // apabila provider Anonymous belum diaktifkan atau domain lokal belum didaftarkan di Firebase Auth)
     async function ensureEmployeeAuthSession() {
       if (IS_PREVIEW) return;
       await ensureFirebaseReady();
-      if (!fbAuth.currentUser) {
+      if (!fbAuth.currentUser && !anonymousAuthDisabled) {
         try {
           await signInAnonymously(fbAuth);
         } catch (err) {
-          if (err && err.code === "auth/admin-restricted-operation") {
-            throw new Error("Aktifkan Sign-in Provider 'Anonymous' di Firebase Authentication agar portal karyawan dapat terhubung.");
-          }
-          throw err;
+          anonymousAuthDisabled = true;
+          console.warn("[SlipGaji] Anonymous Auth dilewati (" + ((err && err.code) || "unavailable") + "); melanjutkan koneksi portal karyawan sesuai firestore.rules.");
+          return;
         }
       }
     }
@@ -2799,7 +2879,194 @@
       return { success: true, message: "Login Berhasil", data: adminLoginProfile };
     }
 
-    // 2. PORTAL KARYAWAN: VALIDASI PIN, DEVICE BINDING & AMBIL DASHBOARD
+    // 2. PORTAL KARYAWAN: CEK BLOKIR, VALIDASI PIN, AUTO-BIND / GANTI HP & AMBIL DASHBOARD
+    async function checkDeviceBlockStatus(cleanDeviceId) {
+      const blockDocId = `REQ_BLOCK_${cleanDeviceId}`;
+
+      if (IS_PREVIEW) {
+        const req = previewStore.device_requests.find((r) => r.requestId === blockDocId);
+        if (req && (req.status === "pending" || req.status === "rejected")) {
+          setLocalDeviceBlocked(true);
+          return { blocked: true, status: req.status, request: req };
+        }
+        if (isLocalDeviceBlocked()) {
+          setLocalDeviceBlocked(false);
+          setLocalPinFailCount(0);
+        }
+        return { blocked: false, status: req ? req.status : "none", request: req || null };
+      }
+
+      const blockRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, blockDocId);
+      const blockSnap = await getDoc(blockRef);
+      if (blockSnap.exists()) {
+        const data = blockSnap.data();
+        if (data.status === "pending" || data.status === "rejected") {
+          setLocalDeviceBlocked(true);
+          return { blocked: true, status: data.status, request: data, ref: blockRef };
+        }
+        if (isLocalDeviceBlocked()) {
+          setLocalDeviceBlocked(false);
+          setLocalPinFailCount(0);
+        }
+        return { blocked: false, status: data.status, request: data, ref: blockRef };
+      }
+
+      if (isLocalDeviceBlocked()) {
+        setLocalDeviceBlocked(false);
+        setLocalPinFailCount(0);
+      }
+      return { blocked: false, status: "none", request: null, ref: blockRef };
+    }
+
+    async function recordWrongPinAttempt(cleanDeviceId, cleanDeviceName) {
+      const failCount = getLocalPinFailCount() + 1;
+      setLocalPinFailCount(failCount);
+
+      if (failCount < MAX_PIN_ATTEMPTS) {
+        const remaining = MAX_PIN_ATTEMPTS - failCount;
+        return {
+          success: false,
+          code: "INVALID_PIN",
+          failedAttempts: failCount,
+          remainingAttempts: remaining,
+          message: `PIN 6-digit salah! Sisa percobaan: ${remaining} kali sebelum perangkat terblokir.`
+        };
+      }
+
+      setLocalDeviceBlocked(true);
+      const blockDocId = `REQ_BLOCK_${cleanDeviceId}`;
+      const now = new Date().toISOString();
+
+      if (IS_PREVIEW) {
+        const boundDev = previewStore.devices.find(
+          (d) => d.deviceId === cleanDeviceId && d.status === "active"
+        );
+        const boundEmployeeId = boundDev ? boundDev.employeeId : "BELUM DIKETAHUI";
+        const existingIdx = previewStore.device_requests.findIndex((r) => r.requestId === blockDocId);
+        const payload = {
+          requestId: blockDocId,
+          displayId: generateShortId("BLK"),
+          employeeId: boundEmployeeId,
+          deviceId: cleanDeviceId,
+          deviceName: cleanDeviceName,
+          reason: "PIN_BLOCKED",
+          reasonLabel: `Terblokir (Salah PIN ${MAX_PIN_ATTEMPTS}x)`,
+          failedAttempts: failCount,
+          status: "pending",
+          requestedAt: now
+        };
+        if (existingIdx !== -1) {
+          previewStore.device_requests[existingIdx] = payload;
+        } else {
+          previewStore.device_requests.push(payload);
+        }
+        await writeAuditLog(
+          "SYSTEM",
+          "PIN_BLOCKED",
+          `Perangkat ${cleanDeviceName} (${cleanDeviceId}) terblokir akibat salah PIN ${failCount}x` +
+          (boundEmployeeId !== "BELUM DIKETAHUI" ? ` (akun ${boundEmployeeId})` : "")
+        );
+        return {
+          success: false,
+          code: "DEVICE_BLOCKED",
+          blockStatus: "pending",
+          failedAttempts: failCount,
+          message: `Perangkat terblokir akibat salah PIN ${MAX_PIN_ATTEMPTS} kali! Permintaan buka blokir telah dikirim ke Admin untuk persetujuan.`
+        };
+      }
+
+      let boundEmployeeId = "BELUM DIKETAHUI";
+      try {
+        const boundSnap = await getDocs(
+          query(
+            collection(fbDb, COLLECTIONS.DEVICES),
+            where("deviceId", "==", cleanDeviceId),
+            where("status", "==", "active"),
+            limit(1)
+          )
+        );
+        if (!boundSnap.empty) {
+          boundEmployeeId = boundSnap.docs[0].data().employeeId || "BELUM DIKETAHUI";
+        }
+      } catch (e) { }
+
+      await setDoc(doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, blockDocId), {
+        requestId: blockDocId,
+        displayId: generateShortId("BLK"),
+        employeeId: boundEmployeeId,
+        deviceId: cleanDeviceId,
+        deviceName: cleanDeviceName,
+        reason: "PIN_BLOCKED",
+        reasonLabel: `Terblokir (Salah PIN ${MAX_PIN_ATTEMPTS}x)`,
+        failedAttempts: failCount,
+        status: "pending",
+        requestedAt: now
+      });
+
+      await writeAuditLog(
+        "SYSTEM",
+        "PIN_BLOCKED",
+        `Perangkat ${cleanDeviceName} (${cleanDeviceId}) terblokir akibat salah PIN ${failCount}x` +
+        (boundEmployeeId !== "BELUM DIKETAHUI" ? ` (akun ${boundEmployeeId})` : "")
+      );
+
+      return {
+        success: false,
+        code: "DEVICE_BLOCKED",
+        blockStatus: "pending",
+        failedAttempts: failCount,
+        message: `Perangkat terblokir akibat salah PIN ${MAX_PIN_ATTEMPTS} kali! Permintaan buka blokir telah dikirim ke Admin untuk persetujuan.`
+      };
+    }
+
+    async function dbReRequestUnblock(cleanDeviceId, cleanDeviceName) {
+      const blockDocId = `REQ_BLOCK_${cleanDeviceId}`;
+      const now = new Date().toISOString();
+
+      if (IS_PREVIEW) {
+        const req = previewStore.device_requests.find((r) => r.requestId === blockDocId);
+        if (req) {
+          req.status = "pending";
+          req.requestedAt = now;
+        } else {
+          previewStore.device_requests.push({
+            requestId: blockDocId,
+            displayId: generateShortId("BLK"),
+            employeeId: "BELUM DIKETAHUI",
+            deviceId: cleanDeviceId,
+            deviceName: cleanDeviceName,
+            reason: "PIN_BLOCKED",
+            reasonLabel: `Terblokir (Salah PIN ${MAX_PIN_ATTEMPTS}x)`,
+            failedAttempts: MAX_PIN_ATTEMPTS,
+            status: "pending",
+            requestedAt: now
+          });
+        }
+        return { success: true, message: "Permintaan buka blokir telah diajukan ulang ke Admin." };
+      }
+
+      await ensureEmployeeAuthSession();
+      const blockRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, blockDocId);
+      const blockSnap = await getDoc(blockRef);
+      const prevData = blockSnap.exists() ? blockSnap.data() : {};
+
+      await setDoc(blockRef, {
+        requestId: blockDocId,
+        displayId: prevData.displayId || generateShortId("BLK"),
+        employeeId: prevData.employeeId || "BELUM DIKETAHUI",
+        deviceId: cleanDeviceId,
+        deviceName: cleanDeviceName,
+        reason: "PIN_BLOCKED",
+        reasonLabel: `Terblokir (Salah PIN ${MAX_PIN_ATTEMPTS}x)`,
+        failedAttempts: prevData.failedAttempts || MAX_PIN_ATTEMPTS,
+        status: "pending",
+        requestedAt: now
+      });
+
+      await writeAuditLog("SYSTEM", "PIN_BLOCKED", `Pengajuan ulang buka blokir untuk perangkat ${cleanDeviceName} (${cleanDeviceId})`);
+      return { success: true, message: "Permintaan buka blokir telah diajukan ulang ke Admin." };
+    }
+
     async function dbEmployeeDashboardData({ pin, employeeId, deviceId, deviceName }) {
       const pinInput = pin ? String(pin).trim() : null;
       const targetEmpId = employeeId ? String(employeeId).trim().toUpperCase() : null;
@@ -2807,44 +3074,95 @@
       const cleanDeviceName = deviceName || "Web Browser";
 
       if (IS_PREVIEW) {
+        const blockState = await checkDeviceBlockStatus(cleanDeviceId);
+        if (blockState.blocked) {
+          if (pinInput && blockState.status === "pending" && blockState.request && blockState.request.employeeId === "BELUM DIKETAHUI") {
+            const matchedEmp = previewStore.employees.find((e) => String(e.pin).trim() === pinInput);
+            if (matchedEmp) {
+              blockState.request.employeeId = matchedEmp.employeeId;
+            }
+          }
+          return {
+            success: false,
+            code: "DEVICE_BLOCKED",
+            blockStatus: blockState.status,
+            message: blockState.status === "rejected"
+              ? "Permintaan buka blokir perangkat Anda ditolak Admin. Klik 'Ajukan Ulang Buka Blokir' atau hubungi Admin."
+              : "Perangkat Anda terblokir akibat salah PIN 3x. Menunggu persetujuan Admin untuk membuka blokir."
+          };
+        }
+
         const emp = previewStore.employees.find((e) =>
           (pinInput && String(e.pin).trim() === pinInput) ||
           (targetEmpId && String(e.employeeId).trim().toUpperCase() === targetEmpId)
         );
         if (!emp) {
+          if (pinInput) {
+            return await recordWrongPinAttempt(cleanDeviceId, cleanDeviceName);
+          }
           return { success: false, code: "INVALID_PIN", message: "PIN 6-digit salah atau tidak ditemukan." };
         }
         if (emp.status !== "active") {
           return { success: false, code: "ACCOUNT_INACTIVE", message: "Akun karyawan dinonaktifkan." };
         }
 
-        const activeDev = previewStore.devices.find(
+        setLocalPinFailCount(0);
+        setLocalDeviceBlocked(false);
+
+        let activeDev = previewStore.devices.find(
           (d) => d.employeeId === emp.employeeId && d.deviceId === cleanDeviceId && d.status === "active"
         );
+        let autoBoundNow = false;
 
         if (!activeDev) {
-          const existsPending = previewStore.device_requests.some(
-            (r) => r.employeeId === emp.employeeId && r.deviceId === cleanDeviceId && r.status === "pending"
+          const otherActiveDev = previewStore.devices.find(
+            (d) => d.employeeId === emp.employeeId && d.status === "active" && d.deviceId !== cleanDeviceId
           );
-          if (!existsPending) {
-            previewStore.device_requests.push({
-              requestId: generateShortId("REQ"),
-              employeeId: emp.employeeId,
-              deviceId: cleanDeviceId,
-              deviceName: cleanDeviceName,
-              status: "pending",
-              requestedAt: new Date().toISOString()
-            });
-            await writeAuditLog("SYSTEM", "DEVICE_PENDING", `Permintaan perangkat baru ${cleanDeviceName} oleh ${emp.fullName}`);
-          }
-          return {
-            success: false,
-            code: "DEVICE_PENDING",
-            message: "Perangkat belum disetujui. Permintaan telah dikirim ke Admin untuk verifikasi!"
-          };
-        }
 
-        activeDev.lastActiveAt = new Date().toISOString();
+          if (!otherActiveDev) {
+            const now = new Date().toISOString();
+            activeDev = {
+              deviceId: cleanDeviceId,
+              employeeId: emp.employeeId,
+              deviceName: cleanDeviceName,
+              status: "active",
+              registeredAt: now,
+              lastActiveAt: now,
+              bindMethod: "auto_first_login"
+            };
+            previewStore.devices.push(activeDev);
+            autoBoundNow = true;
+            await writeAuditLog("SYSTEM", "DEVICE_AUTO_BIND", `Perangkat ${cleanDeviceName} otomatis terikat (login pertama) untuk ${emp.fullName} (${emp.employeeId})`);
+          } else {
+            const reqDocId = `REQ_${emp.employeeId}_${cleanDeviceId}`;
+            const existsPending = previewStore.device_requests.some(
+              (r) => r.employeeId === emp.employeeId && r.deviceId === cleanDeviceId && r.status === "pending"
+            );
+            if (!existsPending) {
+              previewStore.device_requests.push({
+                requestId: reqDocId,
+                displayId: generateShortId("CHG"),
+                employeeId: emp.employeeId,
+                deviceId: cleanDeviceId,
+                deviceName: cleanDeviceName,
+                previousDeviceId: otherActiveDev.deviceId || "",
+                previousDeviceName: otherActiveDev.deviceName || "",
+                reason: "CHANGE_DEVICE",
+                reasonLabel: "Ganti HP / Perangkat Baru",
+                status: "pending",
+                requestedAt: new Date().toISOString()
+              });
+              await writeAuditLog("SYSTEM", "DEVICE_PENDING", `Permintaan ganti HP (${cleanDeviceName}) oleh ${emp.fullName} — sebelumnya di ${otherActiveDev.deviceName || otherActiveDev.deviceId}`);
+            }
+            return {
+              success: false,
+              code: "DEVICE_PENDING",
+              message: `Akun Anda sudah terikat di perangkat lain (${otherActiveDev.deviceName || otherActiveDev.deviceId}). Permintaan ganti HP telah dikirim ke Admin untuk persetujuan!`
+            };
+          }
+        } else {
+          activeDev.lastActiveAt = new Date().toISOString();
+        }
 
         const payslips = previewStore.payslips
           .filter((s) => s.employeeId === emp.employeeId && s.status === "published")
@@ -2858,6 +3176,7 @@
         return {
           success: true,
           code: "DASHBOARD_READY",
+          autoBound: autoBoundNow,
           data: {
             employee: {
               employeeId: emp.employeeId,
@@ -2875,6 +3194,36 @@
       // MODE PRODUKSI FIRESTORE
       await ensureEmployeeAuthSession();
 
+      // 1. Cek apakah perangkat sedang terblokir akibat salah PIN 3x
+      const blockState = await checkDeviceBlockStatus(cleanDeviceId);
+      if (blockState.blocked) {
+        if (pinInput && blockState.status === "pending" && blockState.request && blockState.request.employeeId === "BELUM DIKETAHUI") {
+          try {
+            const pinHashCheck = await hashPinSha256(pinInput);
+            const pinSnapCheck = await getDoc(doc(fbDb, COLLECTIONS.PIN_DIRECTORY, pinHashCheck));
+            if (pinSnapCheck.exists()) {
+              const matchedEmpId = pinSnapCheck.data().employeeId;
+              if (matchedEmpId) {
+                await setDoc(blockState.ref, {
+                  ...blockState.request,
+                  employeeId: matchedEmpId,
+                  status: "pending"
+                });
+              }
+            }
+          } catch (e) { }
+        }
+        return {
+          success: false,
+          code: "DEVICE_BLOCKED",
+          blockStatus: blockState.status,
+          message: blockState.status === "rejected"
+            ? "Permintaan buka blokir perangkat Anda ditolak Admin. Klik 'Ajukan Ulang Buka Blokir' atau hubungi Admin."
+            : "Perangkat Anda terblokir akibat salah PIN 3x. Menunggu persetujuan Admin untuk membuka blokir."
+        };
+      }
+
+      // 2. Validasi PIN Karyawan
       let employee = null;
       if (pinInput) {
         const pinHash = await hashPinSha256(pinInput);
@@ -2895,51 +3244,107 @@
       }
 
       if (!employee) {
+        if (pinInput) {
+          return await recordWrongPinAttempt(cleanDeviceId, cleanDeviceName);
+        }
         return { success: false, code: "INVALID_PIN", message: "PIN 6-digit salah atau tidak ditemukan." };
       }
       if (employee.status !== "active") {
         return { success: false, code: "ACCOUNT_INACTIVE", message: "Akun karyawan dinonaktifkan." };
       }
 
-      // Validasi Device Binding (1 Perangkat Aktif per Karyawan)
+      setLocalPinFailCount(0);
+      setLocalDeviceBlocked(false);
+
+      // 3. Validasi Device Binding (1 Perangkat Aktif per Karyawan):
+      //    - Jika perangkat ini sudah aktif -> langsung masuk
+      //    - Jika karyawan BELUM punya perangkat aktif lain -> AUTO-BIND langsung masuk tanpa persetujuan Admin
+      //    - Jika karyawan SUDAH punya perangkat aktif lain (Ganti HP) -> kirim request persetujuan Admin
       const devDocId = `${employee.employeeId}_${cleanDeviceId}`;
       const devRef = doc(fbDb, COLLECTIONS.DEVICES, devDocId);
       const devSnap = await getDoc(devRef);
       const isDeviceActive = devSnap.exists() && devSnap.data().status === "active";
+      let autoBoundNow = false;
 
       if (!isDeviceActive) {
-        const reqDocId = `REQ_${employee.employeeId}_${cleanDeviceId}`;
-        const existingReqRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, reqDocId);
-        const existingReqSnap = await getDoc(existingReqRef);
-        const alreadyPending = existingReqSnap.exists() && existingReqSnap.data().status === "pending";
+        const existingActiveSnap = await getDocs(
+          query(
+            collection(fbDb, COLLECTIONS.DEVICES),
+            where("employeeId", "==", employee.employeeId),
+            where("status", "==", "active"),
+            limit(1)
+          )
+        );
 
-        if (!alreadyPending) {
-          const requestId = generateShortId("REQ");
-          // Buat dokumen request baru dengan ID deterministik untuk mencegah duplikat request pending
-          await setDoc(existingReqRef, {
-            requestId: reqDocId,
-            displayId: requestId,
-            employeeId: employee.employeeId,
-            deviceId: cleanDeviceId,
-            deviceName: cleanDeviceName,
-            status: "pending",
-            requestedAt: new Date().toISOString()
-          });
-          await writeAuditLog("SYSTEM", "DEVICE_PENDING", `Permintaan perangkat baru ${cleanDeviceName} oleh ${employee.fullName}`);
+        if (existingActiveSnap.empty) {
+          const now = new Date().toISOString();
+          try {
+            await setDoc(devRef, {
+              deviceId: cleanDeviceId,
+              employeeId: employee.employeeId,
+              deviceName: cleanDeviceName,
+              status: "active",
+              registeredAt: now,
+              lastActiveAt: now,
+              bindMethod: "auto_first_login"
+            });
+          } catch (bindErr) {
+            if (bindErr && bindErr.code === "permission-denied") {
+              return {
+                success: false,
+                code: "RULES_UPDATE_REQUIRED",
+                message: "Izin Firestore belum diperbarui. Salin & Publish ulang isi file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules."
+              };
+            }
+            throw bindErr;
+          }
+          autoBoundNow = true;
+          await writeAuditLog(
+            "SYSTEM",
+            "DEVICE_AUTO_BIND",
+            `Perangkat ${cleanDeviceName} otomatis terikat (login pertama) untuk ${employee.fullName} (${employee.employeeId})`
+          );
+        } else {
+          const oldDev = existingActiveSnap.docs[0].data() || {};
+          const reqDocId = `REQ_${employee.employeeId}_${cleanDeviceId}`;
+          const existingReqRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, reqDocId);
+          const existingReqSnap = await getDoc(existingReqRef);
+          const alreadyPending = existingReqSnap.exists() && existingReqSnap.data().status === "pending";
+
+          if (!alreadyPending) {
+            const requestId = generateShortId("CHG");
+            await setDoc(existingReqRef, {
+              requestId: reqDocId,
+              displayId: requestId,
+              employeeId: employee.employeeId,
+              deviceId: cleanDeviceId,
+              deviceName: cleanDeviceName,
+              previousDeviceId: oldDev.deviceId || "",
+              previousDeviceName: oldDev.deviceName || "",
+              reason: "CHANGE_DEVICE",
+              reasonLabel: "Ganti HP / Perangkat Baru",
+              status: "pending",
+              requestedAt: new Date().toISOString()
+            });
+            await writeAuditLog(
+              "SYSTEM",
+              "DEVICE_PENDING",
+              `Permintaan ganti HP (${cleanDeviceName}) oleh ${employee.fullName} — sebelumnya terikat di ${oldDev.deviceName || oldDev.deviceId}`
+            );
+          }
+
+          return {
+            success: false,
+            code: "DEVICE_PENDING",
+            message: `Akun Anda sudah terikat di perangkat lain (${oldDev.deviceName || oldDev.deviceId}). Permintaan ganti HP telah dikirim ke Admin untuk persetujuan!`
+          };
         }
-
-        return {
-          success: false,
-          code: "DEVICE_PENDING",
-          message: "Perangkat belum disetujui. Permintaan telah dikirim ke Admin untuk verifikasi!"
-        };
-      }
-
-      // Perbarui lastActiveAt perangkat terverifikasi
-      try {
-        await updateDoc(devRef, { lastActiveAt: new Date().toISOString() });
-      } catch (e) {
-        console.warn("Tidak dapat memperbarui lastActiveAt:", e.message);
+      } else {
+        try {
+          await updateDoc(devRef, { lastActiveAt: new Date().toISOString() });
+        } catch (e) {
+          console.warn("Tidak dapat memperbarui lastActiveAt:", e.message);
+        }
       }
 
       // Ambil Daftar Slip Gaji Published Milik Karyawan Ini
@@ -2979,6 +3384,7 @@
       return {
         success: true,
         code: "DASHBOARD_READY",
+        autoBound: autoBoundNow,
         data: { employee, payslips, downloadHistory }
       };
     }
@@ -3497,26 +3903,40 @@
         const req = previewStore.device_requests.find((r) => r.requestId === requestId && r.status === "pending");
         if (!req) return { success: false, message: "Permintaan tidak ditemukan atau telah diproses." };
 
-        // ATOMIK: Cabut perangkat lama milik karyawan ini
-        previewStore.devices.forEach((d) => {
-          if (d.employeeId === req.employeeId && d.status === "active") {
-            d.status = "revoked";
-          }
-        });
-
         const now = new Date().toISOString();
-        previewStore.devices.push({
-          deviceId: req.deviceId,
-          employeeId: req.employeeId,
-          deviceName: req.deviceName,
-          status: "active",
-          registeredAt: now,
-          lastActiveAt: now
-        });
+        const isPinUnblock = req.reason === "PIN_BLOCKED";
+        const hasKnownEmployee = req.employeeId && req.employeeId !== "BELUM DIKETAHUI";
+
+        if (hasKnownEmployee) {
+          const alreadySameActive = previewStore.devices.find(
+            (d) => d.employeeId === req.employeeId && d.deviceId === req.deviceId && d.status === "active"
+          );
+          if (alreadySameActive) {
+            alreadySameActive.lastActiveAt = now;
+          } else {
+            previewStore.devices.forEach((d) => {
+              if (d.employeeId === req.employeeId && d.status === "active") {
+                d.status = "revoked";
+              }
+            });
+            previewStore.devices.push({
+              deviceId: req.deviceId,
+              employeeId: req.employeeId,
+              deviceName: req.deviceName,
+              status: "active",
+              registeredAt: now,
+              lastActiveAt: now
+            });
+          }
+        }
         req.status = "approved";
 
-        await writeAuditLog(adminEmail || "Admin", "APPROVE_DEVICE", `Menyetujui perangkat baru ${req.deviceName} untuk ${req.employeeId}`);
-        return { success: true, message: `Perangkat baru untuk ${req.employeeId} disetujui.` };
+        if (isPinUnblock) {
+          await writeAuditLog(adminEmail || "Admin", "UNBLOCK_DEVICE", `Membuka blokir salah PIN untuk perangkat ${req.deviceName} (${req.deviceId})`);
+          return { success: true, message: `Blokir perangkat ${req.deviceId} berhasil dibuka.` };
+        }
+        await writeAuditLog(adminEmail || "Admin", "APPROVE_DEVICE", `Menyetujui pergantian perangkat ${req.deviceName} untuk ${req.employeeId}`);
+        return { success: true, message: `Pergantian perangkat untuk ${req.employeeId} disetujui.` };
       }
 
       const reqRef = doc(fbDb, COLLECTIONS.DEVICE_REQUESTS, requestId);
@@ -3525,37 +3945,53 @@
         return { success: false, message: "Permintaan tidak ditemukan atau telah diproses." };
       }
       const reqData = reqSnap.data();
-
-      // ATOMIK via WriteBatch: Cabut semua perangkat aktif lama milik employeeId ini
-      const oldDevSnap = await getDocs(
-        query(
-          collection(fbDb, COLLECTIONS.DEVICES),
-          where("employeeId", "==", reqData.employeeId),
-          where("status", "==", "active")
-        )
-      );
-
       const now = new Date().toISOString();
-      const batch = writeBatch(fbDb);
-      oldDevSnap.forEach((d) => {
-        batch.update(d.ref, { status: "revoked" });
-      });
+      const isPinUnblock = reqData.reason === "PIN_BLOCKED";
+      const hasKnownEmployee = reqData.employeeId && reqData.employeeId !== "BELUM DIKETAHUI";
 
-      const newDevDocId = `${reqData.employeeId}_${reqData.deviceId}`;
-      batch.set(doc(fbDb, COLLECTIONS.DEVICES, newDevDocId), {
-        deviceId: reqData.deviceId,
-        employeeId: reqData.employeeId,
-        deviceName: reqData.deviceName,
-        status: "active",
-        registeredAt: now,
-        lastActiveAt: now
-      });
+      const batch = writeBatch(fbDb);
+
+      if (hasKnownEmployee) {
+        const newDevDocId = `${reqData.employeeId}_${reqData.deviceId}`;
+        const oldDevSnap = await getDocs(
+          query(
+            collection(fbDb, COLLECTIONS.DEVICES),
+            where("employeeId", "==", reqData.employeeId),
+            where("status", "==", "active")
+          )
+        );
+        let alreadyActiveSameDevice = false;
+        oldDevSnap.forEach((d) => {
+          if (d.id === newDevDocId) {
+            alreadyActiveSameDevice = true;
+          } else {
+            batch.update(d.ref, { status: "revoked" });
+          }
+        });
+
+        if (alreadyActiveSameDevice) {
+          batch.update(doc(fbDb, COLLECTIONS.DEVICES, newDevDocId), { lastActiveAt: now });
+        } else {
+          batch.set(doc(fbDb, COLLECTIONS.DEVICES, newDevDocId), {
+            deviceId: reqData.deviceId,
+            employeeId: reqData.employeeId,
+            deviceName: reqData.deviceName,
+            status: "active",
+            registeredAt: now,
+            lastActiveAt: now
+          });
+        }
+      }
 
       batch.update(reqRef, { status: "approved", reviewedAt: now });
       await batch.commit();
 
-      await writeAuditLog(adminEmail || "Admin", "APPROVE_DEVICE", `Menyetujui perangkat baru ${reqData.deviceName} untuk ${reqData.employeeId}`);
-      return { success: true, message: `Perangkat baru untuk ${reqData.employeeId} disetujui.` };
+      if (isPinUnblock) {
+        await writeAuditLog(adminEmail || "Admin", "UNBLOCK_DEVICE", `Membuka blokir salah PIN untuk perangkat ${reqData.deviceName} (${reqData.deviceId})`);
+        return { success: true, message: `Blokir perangkat ${reqData.deviceId} berhasil dibuka.` };
+      }
+      await writeAuditLog(adminEmail || "Admin", "APPROVE_DEVICE", `Menyetujui pergantian perangkat ${reqData.deviceName} untuk ${reqData.employeeId}`);
+      return { success: true, message: `Pergantian perangkat untuk ${reqData.employeeId} disetujui.` };
     }
 
     async function dbRejectDevice(requestId, adminEmail) {
@@ -3973,6 +4409,98 @@
     };
 
     // ================= PORTAL KARYAWAN ACTIONS =================
+    function renderPinLockUI({ blocked = false, blockStatus = "pending", failedAttempts = 0 } = {}) {
+      const lockBanner = document.getElementById("gas-pin-lock-banner");
+      const lockTitle = document.getElementById("gas-pin-lock-title");
+      const lockDesc = document.getElementById("gas-pin-lock-desc");
+      const btnReReq = document.getElementById("btn-rerequest-unblock");
+      const attemptHint = document.getElementById("gas-pin-attempt-hint");
+
+      if (lockBanner) {
+        if (blocked) {
+          lockBanner.classList.remove("hidden");
+          if (blockStatus === "rejected") {
+            if (lockTitle) lockTitle.innerText = "Permintaan Buka Blokir Ditolak Admin";
+            if (lockDesc) lockDesc.innerText = "Perangkat ini masih terblokir akibat salah PIN 3x. Hubungi Admin atau klik tombol di bawah untuk mengajukan ulang buka blokir.";
+            if (btnReReq) btnReReq.classList.remove("hidden");
+          } else {
+            if (lockTitle) lockTitle.innerText = `Perangkat Terblokir (Salah PIN ${MAX_PIN_ATTEMPTS}x)`;
+            if (lockDesc) lockDesc.innerText = "Permintaan buka blokir telah dikirim ke Admin. Setelah Admin menyetujui, klik 'Cek Status Blokir' atau masukkan PIN Anda kembali.";
+            if (btnReReq) btnReReq.classList.add("hidden");
+          }
+        } else {
+          lockBanner.classList.add("hidden");
+          if (btnReReq) btnReReq.classList.add("hidden");
+        }
+      }
+
+      if (attemptHint) {
+        if (!blocked && failedAttempts > 0 && failedAttempts < MAX_PIN_ATTEMPTS) {
+          const remaining = MAX_PIN_ATTEMPTS - failedAttempts;
+          attemptHint.innerText = `Peringatan: Sisa ${remaining} percobaan PIN sebelum perangkat terblokir.`;
+          attemptHint.classList.remove("hidden");
+        } else {
+          attemptHint.innerText = "";
+          attemptHint.classList.add("hidden");
+        }
+      }
+    }
+
+    window.checkDeviceUnblockNow = async function () {
+      const btn = document.getElementById("btn-check-unblock");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin mr-1" aria-hidden="true"></i> Memeriksa...';
+      }
+      try {
+        if (!IS_PREVIEW) {
+          await ensureEmployeeAuthSession();
+        }
+        const st = await checkDeviceBlockStatus(localDeviceId);
+        if (!st.blocked) {
+          renderPinLockUI({ blocked: false, failedAttempts: 0 });
+          showGasToast("Blokir perangkat sudah dibuka oleh Admin! Silakan masukkan PIN Anda.", "success");
+        } else {
+          renderPinLockUI({ blocked: true, blockStatus: st.status });
+          showGasToast(
+            st.status === "rejected"
+              ? "Permintaan buka blokir sebelumnya ditolak Admin."
+              : "Perangkat masih terblokir. Menunggu persetujuan Admin.",
+            "warning"
+          );
+        }
+      } catch (e) {
+        const msg = (e && e.code === "permission-denied")
+          ? "Akses Firestore ditolak. Salin & Publish ulang isi file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules."
+          : ("Gagal memeriksa status blokir: " + e.message);
+        showGasToast(msg, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-rotate mr-1" aria-hidden="true"></i> Cek Status Blokir';
+        }
+      }
+    };
+
+    window.reRequestDeviceUnblock = async function () {
+      const btn = document.getElementById("btn-rerequest-unblock");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await dbReRequestUnblock(localDeviceId, localDeviceName);
+        if (res && res.success) {
+          renderPinLockUI({ blocked: true, blockStatus: "pending" });
+          showGasToast(res.message, "info");
+        }
+      } catch (e) {
+        const msg = (e && e.code === "permission-denied")
+          ? "Akses Firestore ditolak. Salin & Publish ulang isi file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules."
+          : ("Gagal mengajukan ulang buka blokir: " + e.message);
+        showGasToast(msg, "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
     window.submitGasEmployeePin = async function () {
       if (gasEnteredPin.length !== 6) {
         showGasToast("Masukkan 6-Digit PIN Anda!", "warning");
@@ -3991,21 +4519,39 @@
         });
 
         if (!res || !res.success) {
-          showGasToast((res && res.message) ? res.message : "PIN tidak valid", res && res.code === "DEVICE_PENDING" ? "warning" : "error");
+          const code = res && res.code;
+          if (code === "DEVICE_BLOCKED") {
+            renderPinLockUI({ blocked: true, blockStatus: res.blockStatus || "pending" });
+          } else if (code === "INVALID_PIN") {
+            renderPinLockUI({ blocked: false, failedAttempts: res.failedAttempts || getLocalPinFailCount() });
+          }
+          showGasToast(
+            (res && res.message) ? res.message : "PIN tidak valid",
+            code === "DEVICE_PENDING" ? "warning" : "error"
+          );
           gasEnteredPin = "";
           updateGasPinDots();
           return;
         }
 
+        renderPinLockUI({ blocked: false, failedAttempts: 0 });
         currentActiveEmployee = res.data.employee;
         renderEmployeeDashboard(res.data);
         window.toggleGasPortal("employee-dashboard");
-        showGasToast("Selamat datang, " + currentActiveEmployee.fullName + "!", "success");
+        showGasToast(
+          res.autoBound
+            ? "Selamat datang, " + currentActiveEmployee.fullName + "! Perangkat ini otomatis terikat ke akun Anda."
+            : "Selamat datang, " + currentActiveEmployee.fullName + "!",
+          "success"
+        );
 
         gasEnteredPin = "";
         updateGasPinDots();
       } catch (e) {
-        showGasToast("Gagal memvalidasi PIN: " + e.message, "error");
+        const errMsg = (e && e.code === "permission-denied")
+          ? "Akses Firestore ditolak (permission-denied). Salin & Publish ulang file firestore.rules terbaru di Firebase Console -> Firestore Database -> Rules."
+          : ("Gagal memvalidasi PIN: " + (e && e.message ? e.message : e));
+        showGasToast(errMsg, "error");
       } finally {
         btn.innerHTML = '<i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span>Validasi &amp; Masuk Portal</span>';
         btn.disabled = false;
@@ -4390,19 +4936,32 @@
       const activeList = (devData && devData.activeDevices) || [];
 
       if (pendingList.length === 0) {
-        pendBody.innerHTML = '<tr><td colspan="5" class="p-5 text-center text-slate-400">Tidak ada permintaan perangkat baru yang menunggu persetujuan.</td></tr>';
+        pendBody.innerHTML = '<tr><td colspan="6" class="p-5 text-center text-slate-400">Tidak ada permintaan ganti HP atau buka blokir yang menunggu persetujuan.</td></tr>';
       } else {
         pendingList.forEach((req) => {
+          const isPinBlocked = req.reason === "PIN_BLOCKED";
+          const reasonBadgeHtml = isPinBlocked
+            ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold"><i class="fa-solid fa-lock text-[9px]" aria-hidden="true"></i> Terblokir Salah PIN</span>'
+            : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold"><i class="fa-solid fa-mobile-screen text-[9px]" aria-hidden="true"></i> Ganti HP</span>' +
+              (req.previousDeviceId
+                ? '<div class="text-[10px] text-slate-400 mt-0.5">Dari: ' + escapeHtml(req.previousDeviceName || req.previousDeviceId) + "</div>"
+                : "");
+          const approveBtnLabel = isPinBlocked ? "Buka Blokir" : "Setujui";
+          const empDisplay = (!req.employeeId || req.employeeId === "BELUM DIKETAHUI")
+            ? '<span class="text-slate-400 italic">Belum Teridentifikasi</span>'
+            : escapeHtml(req.employeeId);
+
           const tr = document.createElement("tr");
-          tr.className = "hover:bg-amber-500/5";
+          tr.className = isPinBlocked ? "hover:bg-rose-500/5" : "hover:bg-amber-500/5";
           tr.innerHTML =
             '<td class="p-3 text-slate-300 text-[11px]">' + escapeHtml(formatSafeDate(req.requestedAt, 19)) + "</td>" +
-            '<td class="p-3 font-bold text-white">' + escapeHtml(req.employeeId) + "</td>" +
+            '<td class="p-3 font-bold text-white">' + empDisplay + "</td>" +
+            '<td class="p-3">' + reasonBadgeHtml + "</td>" +
             '<td class="p-3 text-slate-200">' + escapeHtml(req.deviceName) + "</td>" +
             '<td class="p-3 text-cyan-300 text-[11px]">' + escapeHtml(req.deviceId) + "</td>" +
             '<td class="p-3 text-right">' +
             '<div class="flex justify-end gap-1.5">' +
-            '<button type="button" data-action="approve" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-semibold">Setujui</button>' +
+            '<button type="button" data-action="approve" class="min-h-[34px] px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-semibold">' + approveBtnLabel + "</button>" +
             '<button type="button" data-action="reject" class="min-h-[34px] px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-semibold">Tolak</button>' +
             "</div>" +
             "</td>";
@@ -6048,7 +6607,7 @@
           empHint.innerHTML =
             '<p class="font-bold text-cyan-300"><i class="fa-solid fa-flask mr-1" aria-hidden="true"></i> Akun Uji Coba (Mode Preview):</p>' +
             '<p>PIN Aktif Terikat: <code class="text-white font-bold">123456</code> (KRY001 - Budi Santoso)</p>' +
-            '<p>PIN Device Baru: <code class="text-amber-300 font-bold">654321</code> (KRY002 - Uji Request Binding)</p>';
+            '<p>PIN Login Pertama: <code class="text-emerald-300 font-bold">654321</code> (KRY002 - Auto-Bind Langsung Masuk)</p>';
         }
 
         const adminHint = document.getElementById("preview-admin-hint");
@@ -6063,6 +6622,26 @@
       const devDisplay = document.getElementById("gas-device-display");
       if (devDisplay) {
         devDisplay.innerText = localDeviceName + " (" + localDeviceId.substring(0, 8) + ")";
+      }
+
+      // Sinkronkan status blokir salah PIN saat halaman dimuat
+      const initFailCount = getLocalPinFailCount();
+      if (isLocalDeviceBlocked()) {
+        renderPinLockUI({ blocked: true, blockStatus: "pending" });
+        if (!IS_PREVIEW && !isFirebaseConfigPlaceholder) {
+          ensureEmployeeAuthSession()
+            .then(() => checkDeviceBlockStatus(localDeviceId))
+            .then((st) => {
+              if (!st.blocked) {
+                renderPinLockUI({ blocked: false, failedAttempts: 0 });
+              } else {
+                renderPinLockUI({ blocked: true, blockStatus: st.status });
+              }
+            })
+            .catch(() => { });
+        }
+      } else if (initFailCount > 0) {
+        renderPinLockUI({ blocked: false, failedAttempts: initFailCount });
       }
 
       setupBulkDragDrop();
@@ -6120,6 +6699,6 @@
     } else {
       initApp();
     }
-    console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.5 Blogger-Safe | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
+    console.info("[SlipGaji Firebase] Script aktif & siap digunakan (v2.6 Auto-Bind + PIN Lock | Mode: " + (IS_PREVIEW ? "PREVIEW" : "PRODUKSI") + ")");
   })();
 </script>
